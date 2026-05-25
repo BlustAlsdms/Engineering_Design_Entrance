@@ -285,13 +285,14 @@ GameObject:
   - component: {fileID: 1131343121807880523}
   - component: {fileID: 2174868051514429810}
   - component: {fileID: 6795880523128297791}
+  - component: {fileID: 4075213627355308803}
   m_Layer: 5
   m_Name: Center Table
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1131343121807880523
 RectTransform:
   m_ObjectHideFlags: 0
@@ -351,3 +352,16 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &4075213627355308803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6165073967120167509}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0941db0735c94d07a1f932a8f61e92a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LongPressButton
+  holdTime: 1
