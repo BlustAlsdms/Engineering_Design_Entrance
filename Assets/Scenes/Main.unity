@@ -195,51 +195,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1297143}
   m_CullTransparentMesh: 1
---- !u!1 &6268332
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6268333}
-  - component: {fileID: 6268334}
-  m_Layer: 0
-  m_Name: Calculation
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6268333
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6268332}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 540, y: 1360, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6268334
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6268332}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8e3a224280eebaa40814c44cd2c2002a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Calculation
-  tableN: 0
 --- !u!1 &10736198
 GameObject:
   m_ObjectHideFlags: 0
@@ -4966,7 +4921,6 @@ GameObject:
   m_Component:
   - component: {fileID: 684591973}
   - component: {fileID: 684591974}
-  - component: {fileID: 684591975}
   - component: {fileID: 684591976}
   m_Layer: 5
   m_Name: Content
@@ -4992,7 +4946,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 1000}
+  m_SizeDelta: {x: 1060, y: 1000}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &684591974
 MonoBehaviour:
@@ -5018,20 +4972,6 @@ MonoBehaviour:
   m_Spacing: {x: 20, y: 0}
   m_Constraint: 0
   m_ConstraintCount: 2
---- !u!114 &684591975
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 684591972}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
-  m_HorizontalFit: 2
-  m_VerticalFit: 0
 --- !u!114 &684591976
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5044,8 +4984,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4bb7238a270d43e28970d2779821302d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TablePresenter
-  _tablePrefab: {fileID: 7821030661198908972, guid: 78da2ab0bdc3b8d4ba77bef3f59fdbe6, type: 3}
   _parent: {fileID: 684591973}
+  _tablePrefab: {fileID: 7821030661198908972, guid: 78da2ab0bdc3b8d4ba77bef3f59fdbe6, type: 3}
+  _memberPrefab: {fileID: 2588755267296276086, guid: ea5b868a197b3b043b0ab5329c3d66be, type: 3}
   deleteTableWindow: {fileID: 607632488}
 --- !u!1 &705128842
 GameObject:
@@ -12614,7 +12555,6 @@ SceneRoots:
   m_Roots:
   - {fileID: 519420032}
   - {fileID: 619394802}
-  - {fileID: 6268333}
   - {fileID: 1466525177}
   - {fileID: 892103235}
   - {fileID: 789888366}

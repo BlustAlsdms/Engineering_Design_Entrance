@@ -227,3 +227,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LongPressButton
   holdTime: 1
+  targetImage: {fileID: 4916779048876047730}
+  darkenAmount: 0.6

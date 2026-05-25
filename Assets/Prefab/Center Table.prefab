@@ -292,7 +292,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1131343121807880523
 RectTransform:
   m_ObjectHideFlags: 0
@@ -365,3 +365,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LongPressButton
   holdTime: 1
+  targetImage: {fileID: 6795880523128297791}
+  darkenAmount: 0.6
