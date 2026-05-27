@@ -22,6 +22,7 @@ public class MenuPresenter : MonoBehaviour
     {
         _menuCommandView.AddCategoryCallback(CreateCategory);
         _menuCommandView.AddMenuCallback(AddMenu);
+        _menuCommandView.ModifyCallback(Modify);
     }
 
     // 카테고리 생성
@@ -52,56 +53,68 @@ public class MenuPresenter : MonoBehaviour
         }
         
         _targetCategory?.SelectDisplay(false);
-        
+
         _targetMenu?.SelectDisplay(false);
         _targetMenu = null;
-        
+
         _targetCategory = target;
         _targetCategory.SelectDisplay(true);
     }
-    
+
     // 카테고리 기본 이름 생성
     private string MakeCategoryName(int n)
     {
         return $"메뉴 {n}";
     }
-    
+
+    // 현재 선택된 카테고리 이름 가져오기
+    private string GetCurrentCategoryName()
+    {
+        // 카테고리 직접 선택 상태
+        if (_targetCategory != null)
+            return _targetCategory.Name;
+
+        // 메뉴 선택 상태
+        if (_targetMenu != null)
+            return _targetMenu.CategoryAffiliation;
+
+        return null;
+    }
+
     // 메뉴 추가
     private void AddMenu()
     {
-        if (_targetCategory == null)
+        string categoryName = GetCurrentCategoryName();
+
+        if (string.IsNullOrEmpty(categoryName))
         {
             Debug.Log("카테고리 타겟이 존재하지 않습니다!");
             return;
         }
 
-        if (_targetMenu != null)
-        {
-            Debug.Log("카테고리를 선택해주세요!");
-            return;
-        }
-
-        EnterMenuInfo();
+        EnterCreateMenuInfo(categoryName);
     }
-    
-    // 메뉴 정보 입력 창 표시
-    private void EnterMenuInfo(MenuView info = null)
+
+    // 메뉴 생성용 입력창
+    private void EnterCreateMenuInfo(string categoryName)
     {
-        if (info == null)
-        {
-            _menuInputWindow.Setting(_targetCategory.Name);
-            return;
-        }
-
-        _menuInputWindow.Setting(_targetCategory.name, info.MenuName, info.Price);
+        _menuInputWindow.Setting(categoryName, true);
     }
-    
+
+    // 메뉴 수정용 입력창
+    private void EnterModifyMenuInfo(MenuView info)
+    {
+        _menuInputWindow.Setting(
+            info.CategoryAffiliation,
+            false,
+            info.MenuName,
+            info.Price
+        );
+    }
+
     // 메뉴 생성
     public void CreateMenu(string categoryName, string menuName, string price)
     {
-        var menu = Instantiate(_menuPrefab, _targetCategory.GetMenuContainer());
-        var view = menu.GetComponent<MenuView>();
-
         var manager = MenuManager.Instance;
         var category = manager.GetCategoryView(categoryName);
 
@@ -111,6 +124,9 @@ public class MenuPresenter : MonoBehaviour
             return;
         }
 
+        var menu = Instantiate(_menuPrefab, category.GetMenuContainer());
+        var view = menu.GetComponent<MenuView>();
+
         view.Setting(categoryName, menuName, price);
         view.SelectMenu(GetMenuTarget);
 
@@ -118,25 +134,81 @@ public class MenuPresenter : MonoBehaviour
 
         manager.CreateMenu(categoryName, menuName, view);
 
-        _targetCategory.ContainerSizeUpdate();
+        category.ContainerSizeUpdate();
     }
-    
-    // 메뉴 선택 (자신)
+
+    // 메뉴 선택
     private void GetMenuTarget(MenuView target)
     {
+        // 같은 메뉴 다시 클릭 → 선택 해제
         if (_targetMenu == target)
         {
             _targetMenu?.SelectDisplay(false);
             _targetMenu = null;
             return;
         }
-        
+
         _targetMenu?.SelectDisplay(false);
-        
+
         _targetCategory?.SelectDisplay(false);
         _targetCategory = null;
-        
+
         _targetMenu = target;
         _targetMenu.SelectDisplay(true);
+    }
+
+    // 수정하기
+    private void Modify()
+    {
+        if (_targetCategory != null)
+        {
+            // 카테고리 수정
+        }
+        else if (_targetMenu != null)
+        {
+            EnterModifyMenuInfo(_targetMenu);
+        }
+        else
+        {
+            Debug.Log("선택된 오브젝트가 없습니다.");
+        }
+    }
+    
+    // 삭제하기
+    private void Delete()
+    {
+        if (_targetCategory != null)
+        {
+            // 카테고리 수정
+        }
+        else if (_targetMenu != null)
+        {
+            
+        }
+        else
+        {
+            Debug.Log("선택된 오브젝트가 없습니다.");
+        }
+    }
+
+    // 메뉴 수정
+    public void ModifyMenu(string categoryName, string menuName, string price)
+    {
+        if (_targetMenu == null)
+        {
+            Debug.LogError("수정 대상 메뉴가 없습니다.");
+            return;
+        }
+
+        _targetMenu.Setting(categoryName, menuName, price);
+
+        MenuManager manager = MenuManager.Instance;
+        manager.UpdateMenu(categoryName, menuName);
+    }
+    
+    // 메뉴 삭제
+    public void DeleteMenu(string categoryName, string menuName)
+    {
+        
     }
 }

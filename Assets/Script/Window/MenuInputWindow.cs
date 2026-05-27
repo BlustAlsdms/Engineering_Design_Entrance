@@ -15,6 +15,8 @@ public class MenuInputWindow : MonoBehaviour
     [Header("디버깅")]
     [SerializeField] private string _categoryName;
 
+    private bool _creationPurpose;
+
     private void Awake()
     {
         checkButton.onClick.AddListener(OnClickYes);
@@ -23,7 +25,7 @@ public class MenuInputWindow : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    public void Setting(string categoryName, string name = null, float price = 0)
+    public void Setting(string categoryName, bool creationPurpose, string name = null, float price = 0)
     {
         gameObject.SetActive(true);
 
@@ -31,6 +33,8 @@ public class MenuInputWindow : MonoBehaviour
 
         nameInput.text = name ?? "";
         priceInput.text = price.ToString();
+
+        _creationPurpose = creationPurpose;
     }
 
     private void OnClickYes()
@@ -50,13 +54,23 @@ public class MenuInputWindow : MonoBehaviour
             return;
         }
 
-        if (MenuManager.Instance.HasMenu(_categoryName, menuName))
+        if (MenuManager.Instance.HasMenu(_categoryName, menuName) && _creationPurpose)
         {
             Debug.Log("이미 존재하는 메뉴 이름입니다.");
             return;
         }
 
-        _menuPresenter.CreateMenu(_categoryName, menuName, menuPrice);
+        Debug.Log($"{_categoryName}, {menuName}, {price}");
+        
+        if (_creationPurpose)
+        {
+            _menuPresenter.CreateMenu(_categoryName, menuName, menuPrice);
+        }
+        else
+        {
+            _menuPresenter.ModifyMenu(_categoryName, menuName, menuPrice);
+        }
+        
         Close();
     }
 

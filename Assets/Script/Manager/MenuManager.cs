@@ -9,6 +9,9 @@ public class MenuManager : Singleton<MenuManager>
 
     #region ===================== CATEGORY =====================
 
+    /// <summary>
+    /// 새로운 카테고리 생성
+    /// </summary>
     public bool CreateCategory(string categoryName, CategoryView view)
     {
         if (GetCategoryData(categoryName) != null)
@@ -26,15 +29,22 @@ public class MenuManager : Singleton<MenuManager>
         return true;
     }
 
+    /// <summary>
+    /// 카테고리 View 가져오기
+    /// </summary>
     public CategoryView GetCategoryView(string categoryName)
     {
         var category = GetCategoryData(categoryName);
         return category?.View;
     }
 
+    /// <summary>
+    /// 카테고리 삭제
+    /// </summary>
     public bool DeleteCategory(string categoryName)
     {
         var category = GetCategoryData(categoryName);
+
         if (category == null)
         {
             Debug.LogWarning($"카테고리 없음 : {categoryName}");
@@ -44,9 +54,13 @@ public class MenuManager : Singleton<MenuManager>
         return _categories.Remove(category);
     }
 
+    /// <summary>
+    /// 카테고리 이름 변경
+    /// </summary>
     public bool RenameCategory(string oldName, string newName)
     {
         var category = GetCategoryData(oldName);
+
         if (category == null)
         {
             Debug.LogWarning($"카테고리 없음 : {oldName}");
@@ -63,9 +77,13 @@ public class MenuManager : Singleton<MenuManager>
         return true;
     }
 
+    /// <summary>
+    /// 카테고리 내부 메뉴 전체 삭제
+    /// </summary>
     public bool ClearCategory(string categoryName)
     {
         var category = GetCategoryData(categoryName);
+
         if (category == null)
             return false;
 
@@ -77,9 +95,13 @@ public class MenuManager : Singleton<MenuManager>
 
     #region ===================== MENU =====================
 
+    /// <summary>
+    /// 메뉴 생성
+    /// </summary>
     public bool CreateMenu(string categoryName, string menuName, MenuView menuView)
     {
         var category = GetCategoryData(categoryName);
+
         if (category == null)
         {
             Debug.LogWarning($"카테고리 없음 : {categoryName}");
@@ -101,18 +123,27 @@ public class MenuManager : Singleton<MenuManager>
         return true;
     }
 
+    /// <summary>
+    /// 메뉴 View 가져오기
+    /// </summary>
     public MenuView GetMenu(string categoryName, string menuName)
     {
         var category = GetCategoryData(categoryName);
-        if (category == null) return null;
+
+        if (category == null)
+            return null;
 
         var menu = GetMenuData(category, menuName);
         return menu?.View;
     }
 
-    public bool UpdateMenu(string categoryName, string menuName, MenuView newMenuView)
+    /// <summary>
+    /// 메뉴 정보 갱신
+    /// </summary>
+    public bool UpdateMenu(string categoryName, string menuName, MenuView newMenuView = null)
     {
         var menu = GetMenuData(categoryName, menuName);
+
         if (menu == null)
         {
             Debug.LogWarning($"메뉴 없음 : {menuName}");
@@ -123,17 +154,27 @@ public class MenuManager : Singleton<MenuManager>
         return true;
     }
 
+    /// <summary>
+    /// 메뉴 삭제
+    /// </summary>
     public bool DeleteMenu(string categoryName, string menuName)
     {
         var category = GetCategoryData(categoryName);
-        if (category == null) return false;
+
+        if (category == null)
+            return false;
 
         var menu = GetMenuData(category, menuName);
-        if (menu == null) return false;
+
+        if (menu == null)
+            return false;
 
         return category.Menus.Remove(menu);
     }
 
+    /// <summary>
+    /// 메뉴를 다른 카테고리로 이동
+    /// </summary>
     public bool MoveMenu(string oldCategory, string newCategory, string menuName)
     {
         var from = GetCategoryData(oldCategory);
@@ -146,6 +187,7 @@ public class MenuManager : Singleton<MenuManager>
         }
 
         var menu = GetMenuData(from, menuName);
+
         if (menu == null)
         {
             Debug.LogWarning("메뉴 없음");
@@ -168,9 +210,15 @@ public class MenuManager : Singleton<MenuManager>
 
     #region ===================== CHECK =====================
 
+    /// <summary>
+    /// 카테고리 존재 여부 확인
+    /// </summary>
     public bool HasCategory(string categoryName)
         => GetCategoryData(categoryName) != null;
 
+    /// <summary>
+    /// 메뉴 존재 여부 확인
+    /// </summary>
     public bool HasMenu(string categoryName, string menuName)
         => GetMenu(categoryName, menuName) != null;
 
@@ -178,12 +226,21 @@ public class MenuManager : Singleton<MenuManager>
 
     #region ===================== GETTER =====================
 
+    /// <summary>
+    /// 전체 카테고리 리스트 반환
+    /// </summary>
     public List<CategoryData> GetAllCategory()
         => _categories;
 
+    /// <summary>
+    /// 전체 카테고리 개수 반환
+    /// </summary>
     public int GetCategoryCount()
         => _categories.Count;
 
+    /// <summary>
+    /// 특정 카테고리의 메뉴 개수 반환
+    /// </summary>
     public int GetMenuCount(string categoryName)
     {
         var category = GetCategoryData(categoryName);
@@ -194,20 +251,32 @@ public class MenuManager : Singleton<MenuManager>
 
     #region ===================== HELPERS =====================
 
+    /// <summary>
+    /// 카테고리 데이터 검색
+    /// </summary>
     private CategoryData GetCategoryData(string categoryName)
     {
         return _categories.Find(c => c.CategoryName == categoryName);
     }
 
+    /// <summary>
+    /// 특정 카테고리 내부 메뉴 데이터 검색
+    /// </summary>
     private MenuData GetMenuData(CategoryData category, string menuName)
     {
         return category.Menus.Find(m => m.MenuName == menuName);
     }
 
+    /// <summary>
+    /// 카테고리 이름과 메뉴 이름으로 메뉴 데이터 검색
+    /// </summary>
     private MenuData GetMenuData(string categoryName, string menuName)
     {
         var category = GetCategoryData(categoryName);
-        return category == null ? null : GetMenuData(category, menuName);
+
+        return category == null
+            ? null
+            : GetMenuData(category, menuName);
     }
 
     #endregion
@@ -215,14 +284,22 @@ public class MenuManager : Singleton<MenuManager>
 
 #region ===================== DATA =====================
 
+/// <summary>
+/// 카테고리 데이터
+/// </summary>
 [Serializable]
 public class CategoryData
 {
     public string CategoryName;
     public CategoryView View;
+
+    // 카테고리 내부 메뉴 목록
     public List<MenuData> Menus = new List<MenuData>();
 }
 
+/// <summary>
+/// 메뉴 데이터
+/// </summary>
 [Serializable]
 public class MenuData
 {

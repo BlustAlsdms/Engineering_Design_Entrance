@@ -12,19 +12,20 @@ public class MenuCommandView : MonoBehaviour
     
     private Action _onClickAddCategory;
     private Action _onClickAddMenu;
-    private Action<int> _onClickModify;
-    private Action<int> _onClickDelete;
+    private Action _onClickModify;
+    private Action _onClickDelete;
     
     // 콜백 전달
     public void AddCategoryCallback(Action callback) => _onClickAddCategory = callback;
     public void AddMenuCallback(Action callback) => _onClickAddMenu = callback;
-    public void ModifyCallback(Action<int> callback) => _onClickModify = callback;
-    public void DeleteCallback(Action<int> callback) => _onClickDelete = callback;
+    public void ModifyCallback(Action callback) => _onClickModify = callback;
+    public void DeleteCallback(Action callback) => _onClickDelete = callback;
 
     private void Start()
     {
         _addCategory.onClick.AddListener(AddCategory);
         _addMenu.onClick.AddListener(AddMenu);
+        _modifyButton.onClick.AddListener(Modify);
     }
 
     // 카테고리 추가
@@ -39,6 +40,9 @@ public class MenuCommandView : MonoBehaviour
         _onClickAddMenu?.Invoke();   
     }
     
-    
-    
+    // 수정하기
+    private void Modify()
+    {
+        _onClickModify?.Invoke();
+    }
 }
