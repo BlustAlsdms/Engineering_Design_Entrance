@@ -1,0 +1,68 @@
+﻿using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class MenuInputWindow : MonoBehaviour
+{
+    [SerializeField] private MenuPresenter _menuPresenter;
+
+    [Header("UI")]
+    [SerializeField] private TMP_InputField nameInput;
+    [SerializeField] private TMP_InputField priceInput;
+    [SerializeField] private Button checkButton;
+    [SerializeField] private Button cancelButton;
+
+    private string _categoryName;
+
+    private void Awake()
+    {
+        checkButton.onClick.AddListener(OnClickYes);
+        cancelButton.onClick.AddListener(Close);
+
+        gameObject.SetActive(false);
+    }
+
+    public void Setting(string categoryName, string name = null, float price = 0)
+    {
+        gameObject.SetActive(true);
+
+        _categoryName = categoryName;
+
+        nameInput.text = name ?? "";
+        priceInput.text = price.ToString();
+    }
+
+    private void OnClickYes()
+    {
+        var menuName = nameInput.text;
+        var menuPrice = priceInput.text;
+
+        if (string.IsNullOrWhiteSpace(menuName) || string.IsNullOrWhiteSpace(menuPrice))
+        {
+            Debug.Log("메뉴 이름과 가격을 입력하세요");
+            return;
+        }
+
+        if (!int.TryParse(menuPrice, out int price))
+        {
+            Debug.Log("가격은 숫자여야만 합니다.");
+            return;
+        }
+
+        if (MenuManager.Instance.HasMenu(_categoryName, menuName))
+        {
+            Debug.Log("이미 존재하는 메뉴 이름입니다.");
+            return;
+        }
+
+        _menuPresenter.CreateMenu(_categoryName, menuName, menuPrice);
+        Close();
+    }
+
+    private void Close()
+    {
+        nameInput.text = "";
+        priceInput.text = "";
+        gameObject.SetActive(false);
+    }
+}

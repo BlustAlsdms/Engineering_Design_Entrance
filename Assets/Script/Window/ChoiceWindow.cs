@@ -2,7 +2,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public class Window : MonoBehaviour
+public class ChoiceWindow : MonoBehaviour
 {
     [SerializeField] private Button yesButton;
     [SerializeField] private Button noButton;

@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4286529444430433263}
   - component: {fileID: 8237598793881363102}
   - component: {fileID: 580420736044564410}
+  - component: {fileID: 2443581409104467915}
   m_Layer: 5
   m_Name: Menu
   m_TagString: Untagged
@@ -76,6 +77,19 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &2443581409104467915
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4358161538671208157}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3abdb272187347478996e0e65d0ce636, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuView
+  _text: {fileID: 3985942118800419643}
 --- !u!1 &7932844212163685563
 GameObject:
   m_ObjectHideFlags: 0

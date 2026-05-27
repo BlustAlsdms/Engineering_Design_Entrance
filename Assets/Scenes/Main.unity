@@ -4982,7 +4982,7 @@ MonoBehaviour:
   _parent: {fileID: 684591973}
   _tablePrefab: {fileID: 7821030661198908972, guid: 78da2ab0bdc3b8d4ba77bef3f59fdbe6, type: 3}
   _memberPrefab: {fileID: 2588755267296276086, guid: ea5b868a197b3b043b0ab5329c3d66be, type: 3}
-  deleteTableWindow: {fileID: 607632488}
+  deleteTableChoiceWindow: {fileID: 0}
 --- !u!1 &705128842
 GameObject:
   m_ObjectHideFlags: 0
@@ -7362,6 +7362,7 @@ GameObject:
   - component: {fileID: 1164127117}
   - component: {fileID: 1164127119}
   - component: {fileID: 1164127118}
+  - component: {fileID: 1164127120}
   m_Layer: 5
   m_Name: Add Menu Window Area
   m_TagString: Untagged
@@ -7427,6 +7428,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1164127116}
   m_CullTransparentMesh: 1
+--- !u!114 &1164127120
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1164127116}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6876a2bed9914abe8f105cbd9c8a6e63, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuInputWindow
+  _menuPresenter: {fileID: 1379670743}
+  nameInput: {fileID: 1028137195}
+  priceInput: {fileID: 664094059}
+  checkButton: {fileID: 1263958454}
+  cancelButton: {fileID: 2084988448}
 --- !u!1 &1168860461
 GameObject:
   m_ObjectHideFlags: 0
@@ -8669,6 +8687,7 @@ MonoBehaviour:
   _parent: {fileID: 1162720668}
   _categoryPrefab: {fileID: 773816926254280776, guid: dc7dfc64124dc5c47b37af6a4d6f58fe, type: 3}
   _menuPrefab: {fileID: 4358161538671208157, guid: 223ffbd30f9097e4bbdb4a4aa4b35833, type: 3}
+  _menuInputWindow: {fileID: 1164127120}
 --- !u!1 &1435083645
 GameObject:
   m_ObjectHideFlags: 0
@@ -10889,7 +10908,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 400}
+  m_AnchoredPosition: {x: 0, y: 375}
   m_SizeDelta: {x: 1080, y: 1000}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1803426428

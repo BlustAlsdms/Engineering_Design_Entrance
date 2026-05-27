@@ -11,7 +11,7 @@ public class TablePresenter : MonoBehaviour
     [SerializeField] private MemberView _memberPrefab;
 
     [Header("창 오브젝트")] 
-    [SerializeField] private Window deleteTableWindow;
+    [SerializeField] private ChoiceWindow deleteTableChoiceWindow;
     
     private Dictionary<int, TableView> _tableMap = new(); 
     private Dictionary<int, List<(int, MemberView)>> _memberMap = new();
@@ -69,7 +69,7 @@ public class TablePresenter : MonoBehaviour
     // 테이블 삭제 메세지 표시
     private void ShowDeleteTableWindow(int id)
     {
-        deleteTableWindow.Setting(() => DeleteTable(id));
+        deleteTableChoiceWindow.Setting(() => DeleteTable(id));
     }
     
     // 테이블 삭제

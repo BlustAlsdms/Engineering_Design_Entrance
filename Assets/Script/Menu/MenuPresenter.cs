@@ -10,13 +10,13 @@ public class MenuPresenter : MonoBehaviour
     [Header("프리팹")] 
     [SerializeField] private GameObject _categoryPrefab;
     [SerializeField] private GameObject _menuPrefab;
+    
+    [Header("Window")]
+    [SerializeField] private MenuInputWindow _menuInputWindow;
 
     private CategoryView _targetCategory;
-    private int _targetMenu = -1;
+    private MenuView _targetMenu;
     private int _curCategoryN = 0;
-    
-    [Header("디버깅")]
-    [SerializeField] private List<CategoryInfo> _allCategoryInfo = new List<CategoryInfo>();
     
     private void Awake()
     {
@@ -35,12 +35,9 @@ public class MenuPresenter : MonoBehaviour
         
         view.Setting(newName);
         view.SelectCategory(GetCategoryTarget);
-        
-        _allCategoryInfo.Add(new CategoryInfo
-        {
-            categoryName = newName,
-            menus = new List<MenuView>()
-        });
+
+
+        MenuManager.Instance.CreateCategory(newName);
     }
 
     // 카테고리 선택
@@ -68,7 +65,7 @@ public class MenuPresenter : MonoBehaviour
         return $"메뉴 {n}";
     }
     
-    // 메뉴 생성
+    // 메뉴 추가
     private void AddMenu()
     {
         if (_targetCategory == null)
@@ -76,15 +73,38 @@ public class MenuPresenter : MonoBehaviour
             Debug.Log("카테고리 타겟이 존재하지 않습니다!");
             return;
         }
-        
+
+        if (_targetMenu != null)
+        {
+            Debug.Log("카테고리를 선택해주세요!");
+            return;
+        }
+
+        EnterMenuInfo();
+    }
+    
+    // 메뉴 정보 입력 창 표시
+    private void EnterMenuInfo(MenuView info = null)
+    {
+        if (info == null)
+        {
+            _menuInputWindow.Setting(_targetCategory.name);
+            return;
+        }
+
+        _menuInputWindow.Setting(_targetCategory.name, info.MenuName, info.Price);
+    }
+    
+    // 메뉴 생성
+    public void CreateMenu(string categoryName ,string menuName, string price)
+    {
         var menu = Instantiate(_menuPrefab, _targetCategory.GetMenuContainer());
+        var view = menu.GetComponent<MenuView>();
+        
+        view.SetMenu(categoryName, menuName, price);
+        
+        MenuManager.Instance.CreateMenu(categoryName, menuName, view);
+        
         _targetCategory.ContainerSizeUpdate();
     }
-}
-
-[Serializable]
-public class CategoryInfo
-{
-    public string categoryName;
-    public List<MenuView> menus;
 }
