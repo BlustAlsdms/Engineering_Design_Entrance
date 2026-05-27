@@ -1,259 +1,233 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class MenuManager : Singleton<MenuManager>
 {
-    // <카테고리명, <메뉴 이름, MenuView>>
-    private Dictionary<string, Dictionary<string, MenuView>> _allCategoryInfo
-        = new Dictionary<string, Dictionary<string, MenuView>>();
+    [SerializeField]
+    private List<CategoryData> _categories = new List<CategoryData>();
 
-    #region Category
+    #region ===================== CATEGORY =====================
 
-    /// <summary>
-    /// 카테고리 생성
-    /// </summary>
-    public bool CreateCategory(string categoryName)
+    public bool CreateCategory(string categoryName, CategoryView view)
     {
-        if (HasCategory(categoryName))
+        if (GetCategoryData(categoryName) != null)
         {
             Debug.LogWarning($"이미 존재하는 카테고리 : {categoryName}");
             return false;
         }
 
-        _allCategoryInfo.Add(categoryName,
-            new Dictionary<string, MenuView>());
+        _categories.Add(new CategoryData
+        {
+            CategoryName = categoryName,
+            View = view
+        });
 
         return true;
     }
 
-    /// <summary>
-    /// 카테고리 이름 변경
-    /// </summary>
-    public bool RenameCategory(string oldName, string newName)
+    public CategoryView GetCategoryView(string categoryName)
     {
-        if (!HasCategory(oldName))
-        {
-            Debug.LogWarning($"카테고리가 존재하지 않음 : {oldName}");
-            return false;
-        }
-
-        if (HasCategory(newName))
-        {
-            Debug.LogWarning($"새 이름이 이미 존재함 : {newName}");
-            return false;
-        }
-
-        var temp = _allCategoryInfo[oldName];
-
-        _allCategoryInfo.Remove(oldName);
-        _allCategoryInfo.Add(newName, temp);
-
-        return true;
+        var category = GetCategoryData(categoryName);
+        return category?.View;
     }
 
-    /// <summary>
-    /// 카테고리 삭제
-    /// </summary>
     public bool DeleteCategory(string categoryName)
     {
-        if (!HasCategory(categoryName))
+        var category = GetCategoryData(categoryName);
+        if (category == null)
         {
-            Debug.LogWarning($"삭제할 카테고리가 없음 : {categoryName}");
+            Debug.LogWarning($"카테고리 없음 : {categoryName}");
             return false;
         }
 
-        _allCategoryInfo.Remove(categoryName);
+        return _categories.Remove(category);
+    }
 
+    public bool RenameCategory(string oldName, string newName)
+    {
+        var category = GetCategoryData(oldName);
+        if (category == null)
+        {
+            Debug.LogWarning($"카테고리 없음 : {oldName}");
+            return false;
+        }
+
+        if (GetCategoryData(newName) != null)
+        {
+            Debug.LogWarning($"이미 존재하는 이름 : {newName}");
+            return false;
+        }
+
+        category.CategoryName = newName;
         return true;
     }
 
-    /// <summary>
-    /// 카테고리 전체 메뉴 삭제
-    /// </summary>
     public bool ClearCategory(string categoryName)
     {
-        if (!HasCategory(categoryName))
-        {
-            Debug.LogWarning($"카테고리가 존재하지 않음 : {categoryName}");
+        var category = GetCategoryData(categoryName);
+        if (category == null)
             return false;
-        }
 
-        _allCategoryInfo[categoryName].Clear();
-
+        category.Menus.Clear();
         return true;
     }
 
     #endregion
 
-    #region Menu
+    #region ===================== MENU =====================
 
-    /// <summary>
-    /// 메뉴 생성
-    /// </summary>
-    public bool CreateMenu(string categoryName,
-        string menuName,
-        MenuView menuView)
+    public bool CreateMenu(string categoryName, string menuName, MenuView menuView)
     {
-        if (!HasCategory(categoryName))
+        var category = GetCategoryData(categoryName);
+        if (category == null)
         {
-            Debug.LogWarning($"카테고리가 존재하지 않음 : {categoryName}");
+            Debug.LogWarning($"카테고리 없음 : {categoryName}");
             return false;
         }
 
-        if (HasMenu(categoryName, menuName))
+        if (GetMenuData(category, menuName) != null)
         {
-            Debug.LogWarning($"이미 존재하는 메뉴 이름 : {menuName}");
+            Debug.LogWarning($"이미 존재하는 메뉴 : {menuName}");
             return false;
         }
 
-        _allCategoryInfo[categoryName].Add(menuName, menuView);
+        category.Menus.Add(new MenuData
+        {
+            MenuName = menuName,
+            View = menuView
+        });
 
         return true;
     }
 
-    /// <summary>
-    /// 메뉴 수정
-    /// </summary>
-    public bool UpdateMenu(string categoryName,
-        string menuName,
-        MenuView newMenuView)
-    {
-        if (!HasMenu(categoryName, menuName))
-        {
-            Debug.LogWarning($"메뉴가 존재하지 않음");
-            return false;
-        }
-
-        _allCategoryInfo[categoryName][menuName] = newMenuView;
-
-        return true;
-    }
-
-    /// <summary>
-    /// 메뉴 삭제
-    /// </summary>
-    public bool DeleteMenu(string categoryName, string menuName)
-    {
-        if (!HasMenu(categoryName, menuName))
-        {
-            Debug.LogWarning($"메뉴가 존재하지 않음");
-            return false;
-        }
-
-        _allCategoryInfo[categoryName].Remove(menuName);
-
-        return true;
-    }
-
-    /// <summary>
-    /// 메뉴 이동
-    /// </summary>
-    public bool MoveMenu(string oldCategory,
-        string newCategory,
-        string menuName)
-    {
-        if (!HasMenu(oldCategory, menuName))
-        {
-            Debug.LogWarning($"이동할 메뉴가 존재하지 않음");
-            return false;
-        }
-
-        if (!HasCategory(newCategory))
-        {
-            Debug.LogWarning($"대상 카테고리가 존재하지 않음");
-            return false;
-        }
-
-        if (HasMenu(newCategory, menuName))
-        {
-            Debug.LogWarning($"대상 카테고리에 동일한 메뉴 이름 존재");
-            return false;
-        }
-
-        MenuView menu = _allCategoryInfo[oldCategory][menuName];
-
-        _allCategoryInfo[oldCategory].Remove(menuName);
-        _allCategoryInfo[newCategory].Add(menuName, menu);
-
-        return true;
-    }
-
-    #endregion
-
-    #region Check
-
-    /// <summary>
-    /// 카테고리 존재 여부
-    /// </summary>
-    public bool HasCategory(string categoryName)
-    {
-        return _allCategoryInfo.ContainsKey(categoryName);
-    }
-
-    /// <summary>
-    /// 메뉴 존재 여부
-    /// </summary>
-    public bool HasMenu(string categoryName, string menuName)
-    {
-        if (!_allCategoryInfo.TryGetValue(categoryName,
-                out var menus))
-            return false;
-
-        return menus.ContainsKey(menuName);
-    }
-
-    #endregion
-
-    #region Getter
-
-    /// <summary>
-    /// 메뉴 가져오기
-    /// </summary>
     public MenuView GetMenu(string categoryName, string menuName)
     {
-        if (!HasMenu(categoryName, menuName))
-            return null;
+        var category = GetCategoryData(categoryName);
+        if (category == null) return null;
 
-        return _allCategoryInfo[categoryName][menuName];
+        var menu = GetMenuData(category, menuName);
+        return menu?.View;
     }
 
-    /// <summary>
-    /// 카테고리 가져오기
-    /// </summary>
-    public Dictionary<string, MenuView> GetCategory(string categoryName)
+    public bool UpdateMenu(string categoryName, string menuName, MenuView newMenuView)
     {
-        if (!HasCategory(categoryName))
-            return null;
+        var menu = GetMenuData(categoryName, menuName);
+        if (menu == null)
+        {
+            Debug.LogWarning($"메뉴 없음 : {menuName}");
+            return false;
+        }
 
-        return _allCategoryInfo[categoryName];
+        menu.View = newMenuView;
+        return true;
     }
 
-    /// <summary>
-    /// 전체 카테고리 가져오기
-    /// </summary>
-    public Dictionary<string, Dictionary<string, MenuView>> GetAllCategory()
+    public bool DeleteMenu(string categoryName, string menuName)
     {
-        return _allCategoryInfo;
+        var category = GetCategoryData(categoryName);
+        if (category == null) return false;
+
+        var menu = GetMenuData(category, menuName);
+        if (menu == null) return false;
+
+        return category.Menus.Remove(menu);
     }
 
-    /// <summary>
-    /// 카테고리 개수
-    /// </summary>
+    public bool MoveMenu(string oldCategory, string newCategory, string menuName)
+    {
+        var from = GetCategoryData(oldCategory);
+        var to = GetCategoryData(newCategory);
+
+        if (from == null || to == null)
+        {
+            Debug.LogWarning("카테고리 없음");
+            return false;
+        }
+
+        var menu = GetMenuData(from, menuName);
+        if (menu == null)
+        {
+            Debug.LogWarning("메뉴 없음");
+            return false;
+        }
+
+        if (GetMenuData(to, menuName) != null)
+        {
+            Debug.LogWarning("이미 동일 메뉴 존재");
+            return false;
+        }
+
+        from.Menus.Remove(menu);
+        to.Menus.Add(menu);
+
+        return true;
+    }
+
+    #endregion
+
+    #region ===================== CHECK =====================
+
+    public bool HasCategory(string categoryName)
+        => GetCategoryData(categoryName) != null;
+
+    public bool HasMenu(string categoryName, string menuName)
+        => GetMenu(categoryName, menuName) != null;
+
+    #endregion
+
+    #region ===================== GETTER =====================
+
+    public List<CategoryData> GetAllCategory()
+        => _categories;
+
     public int GetCategoryCount()
-    {
-        return _allCategoryInfo.Count;
-    }
+        => _categories.Count;
 
-    /// <summary>
-    /// 특정 카테고리 메뉴 개수
-    /// </summary>
     public int GetMenuCount(string categoryName)
     {
-        if (!HasCategory(categoryName))
-            return 0;
+        var category = GetCategoryData(categoryName);
+        return category?.Menus.Count ?? 0;
+    }
 
-        return _allCategoryInfo[categoryName].Count;
+    #endregion
+
+    #region ===================== HELPERS =====================
+
+    private CategoryData GetCategoryData(string categoryName)
+    {
+        return _categories.Find(c => c.CategoryName == categoryName);
+    }
+
+    private MenuData GetMenuData(CategoryData category, string menuName)
+    {
+        return category.Menus.Find(m => m.MenuName == menuName);
+    }
+
+    private MenuData GetMenuData(string categoryName, string menuName)
+    {
+        var category = GetCategoryData(categoryName);
+        return category == null ? null : GetMenuData(category, menuName);
     }
 
     #endregion
 }
+
+#region ===================== DATA =====================
+
+[Serializable]
+public class CategoryData
+{
+    public string CategoryName;
+    public CategoryView View;
+    public List<MenuData> Menus = new List<MenuData>();
+}
+
+[Serializable]
+public class MenuData
+{
+    public string MenuName;
+    public MenuView View;
+}
+
+#endregion

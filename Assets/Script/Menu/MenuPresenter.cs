@@ -36,24 +36,25 @@ public class MenuPresenter : MonoBehaviour
         view.Setting(newName);
         view.SelectCategory(GetCategoryTarget);
 
-
-        MenuManager.Instance.CreateCategory(newName);
+        MenuManager manager = MenuManager.Instance;
+        manager.CreateCategory(newName, view);
     }
 
     // 카테고리 선택
     private void GetCategoryTarget(CategoryView target)
     {
+        // 이미 선택된 카테고리 다시 클릭 → 해제
         if (_targetCategory == target)
         {
-            _targetCategory.SelectDisplay(false);
+            _targetCategory?.SelectDisplay(false);
             _targetCategory = null;
             return;
         }
         
-        if (_targetCategory != null)
-        {
-            _targetCategory.SelectDisplay(false);
-        }
+        _targetCategory?.SelectDisplay(false);
+        
+        _targetMenu?.SelectDisplay(false);
+        _targetMenu = null;
         
         _targetCategory = target;
         _targetCategory.SelectDisplay(true);
@@ -88,7 +89,7 @@ public class MenuPresenter : MonoBehaviour
     {
         if (info == null)
         {
-            _menuInputWindow.Setting(_targetCategory.name);
+            _menuInputWindow.Setting(_targetCategory.Name);
             return;
         }
 
@@ -96,15 +97,46 @@ public class MenuPresenter : MonoBehaviour
     }
     
     // 메뉴 생성
-    public void CreateMenu(string categoryName ,string menuName, string price)
+    public void CreateMenu(string categoryName, string menuName, string price)
     {
         var menu = Instantiate(_menuPrefab, _targetCategory.GetMenuContainer());
         var view = menu.GetComponent<MenuView>();
-        
-        view.SetMenu(categoryName, menuName, price);
-        
-        MenuManager.Instance.CreateMenu(categoryName, menuName, view);
-        
+
+        var manager = MenuManager.Instance;
+        var category = manager.GetCategoryView(categoryName);
+
+        if (category == null)
+        {
+            Debug.LogError($"CategoryView 없음: {categoryName}");
+            return;
+        }
+
+        view.Setting(categoryName, menuName, price);
+        view.SelectMenu(GetMenuTarget);
+
+        view.ColorDetermination(category.OriginalColor);
+
+        manager.CreateMenu(categoryName, menuName, view);
+
         _targetCategory.ContainerSizeUpdate();
+    }
+    
+    // 메뉴 선택 (자신)
+    private void GetMenuTarget(MenuView target)
+    {
+        if (_targetMenu == target)
+        {
+            _targetMenu?.SelectDisplay(false);
+            _targetMenu = null;
+            return;
+        }
+        
+        _targetMenu?.SelectDisplay(false);
+        
+        _targetCategory?.SelectDisplay(false);
+        _targetCategory = null;
+        
+        _targetMenu = target;
+        _targetMenu.SelectDisplay(true);
     }
 }

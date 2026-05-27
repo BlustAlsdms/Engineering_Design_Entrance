@@ -93,6 +93,7 @@ MonoBehaviour:
   _name: 
   _categoryView: {fileID: 4590906905180369470}
   _menuContainer: {fileID: 6073883952456778537}
+  _nameText: {fileID: 3658887706736683333}
 --- !u!1 &4590906905180369470
 GameObject:
   m_ObjectHideFlags: 0

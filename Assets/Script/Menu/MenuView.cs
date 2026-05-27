@@ -1,25 +1,91 @@
-﻿using TMPro;
+﻿using System;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class MenuView : MonoBehaviour
 {
     [Header("UI")]
-    [SerializeField] private TMP_Text _text;
-
-    private string affiliation;
+    [SerializeField] private TMP_Text _text; 
+    
+    private GameObject _menuView;
+    private RectTransform _rect;
+    private LongPressButton _button;
+    private Image _image;
+    private Color _originalColor;
+    
+    private string categoryAffiliation;
     private string menuName;
     private float price;
     
-    public string Affiliation => affiliation;
+    private Action<MenuView> _onClickSelectMenu;
+    
+    public string CategoryAffiliation => categoryAffiliation;
     public string MenuName => menuName;
     public float Price => price;
-
-    public void SetMenu(string affiliation , string menuName, string price = "0")
+    
+    // 콜백 전달
+    public void SelectMenu(Action<MenuView> callback) =>  _onClickSelectMenu = callback;
+    
+    private void Awake()
     {
-        this.affiliation = affiliation;
+        _menuView = gameObject;
+        _rect =  GetComponent<RectTransform>();
+        _button = _menuView.GetComponent<LongPressButton>();
+        _image = _menuView.GetComponent<Image>();
+        _originalColor = _image.color;
+    }
+
+    public void Start()
+    {
+        _button.onClick += SelectMenu;
+    }
+
+    public void Setting(string affiliation , string menuName, string price = "0")
+    {
+        categoryAffiliation = affiliation;
         this.menuName = menuName;
         this.price = float.TryParse(price, out float parsedPrice) ? parsedPrice : 0f;
 
         _text.text = $"{menuName} : {price}원";
+    }
+    
+    // 카테고리 선택 (자신)
+    private void SelectMenu()
+    {
+        _onClickSelectMenu?.Invoke(this);
+    }
+    
+    // 메뉴 색 결정
+    public void ColorDetermination(Color color)
+    {
+        _originalColor = new Color(
+            Mathf.Clamp01(color.r + 0.2f),
+            Mathf.Clamp01(color.g + 0.2f),
+            Mathf.Clamp01(color.b + 0.2f),
+            color.a
+        );
+    }
+
+    // 카테고리 선택 표시
+    public void SelectDisplay(bool whether)
+    {
+        if (whether)
+        {
+            // 색 반전
+            Color color = _originalColor;
+
+            _image.color = new Color(
+                1f - color.r,
+                1f - color.g,
+                1f - color.b,
+                color.a
+            );
+        }
+        else
+        {
+            // 원래 색 복구
+            _image.color = _originalColor;
+        }
     }
 }

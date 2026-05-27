@@ -11,8 +11,9 @@ public class MenuInputWindow : MonoBehaviour
     [SerializeField] private TMP_InputField priceInput;
     [SerializeField] private Button checkButton;
     [SerializeField] private Button cancelButton;
-
-    private string _categoryName;
+    
+    [Header("디버깅")]
+    [SerializeField] private string _categoryName;
 
     private void Awake()
     {
@@ -61,6 +62,7 @@ public class MenuInputWindow : MonoBehaviour
 
     private void Close()
     {
+        _categoryName = "";
         nameInput.text = "";
         priceInput.text = "";
         gameObject.SetActive(false);

@@ -1,4 +1,5 @@
 ﻿using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,6 +11,7 @@ public class CategoryView : MonoBehaviour
     [Header("UI")]
     [SerializeField] private GameObject _categoryView;
     [SerializeField] private Transform _menuContainer;
+    [SerializeField] private TMP_Text _nameText;
 
     private RectTransform _rect;
     private LongPressButton _button;
@@ -20,6 +22,9 @@ public class CategoryView : MonoBehaviour
     private const float ExtensionHeight = 80f;
     
     private Action<CategoryView> _onClickSelectCategory;
+
+    public string Name => _name;
+    public Color OriginalColor => _originalColor;
     
     // 콜백 전달
     public void SelectCategory(Action<CategoryView> callback) =>  _onClickSelectCategory = callback;
@@ -41,6 +46,7 @@ public class CategoryView : MonoBehaviour
     public void Setting(string rename)
     {
         _name = rename;
+        _nameText.text = _name;
     }
 
     public Transform GetMenuContainer() =>  _menuContainer;
