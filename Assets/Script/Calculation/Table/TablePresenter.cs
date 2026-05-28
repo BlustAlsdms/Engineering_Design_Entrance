@@ -12,6 +12,7 @@ public class TablePresenter : MonoBehaviour
 
     [Header("창 오브젝트")] 
     [SerializeField] private ChoiceWindow deleteTableChoiceWindow;
+    [SerializeField] private MemberInputWindow memberInputWindow;
 
     [Header("디버깅")] 
     [SerializeField] private TableView _view;
@@ -40,8 +41,8 @@ public class TablePresenter : MonoBehaviour
             
             _view.Initialize(name);
             _view.AddTableCallback(HandleAddTable);
-            _view.AddMemberCallback(CreateMember);
-            _view.ModifyTableCallback(ModifyTable);
+            _view.AddMemberCallback(EnterMemberInfo);
+            //_view.ModifyTableCallback(ModifyTable);
             
             TableManager tableManager = TableManager.Instance;
             tableManager.CreateTable(name, _view);
@@ -60,8 +61,8 @@ public class TablePresenter : MonoBehaviour
 
         table.Initialize(name);
         table.AddTableCallback(HandleAddTable);
-        table.AddMemberCallback(CreateMember);
-        table.ModifyTableCallback(ModifyTable);
+        table.AddMemberCallback(EnterMemberInfo);
+        //table.ModifyTableCallback(ModifyTable);
 
         TableManager tableManager = TableManager.Instance;
         tableManager.CreateTable(name, table);
@@ -69,13 +70,18 @@ public class TablePresenter : MonoBehaviour
         UpdateParentWidth();
     }
     
+    // 생성할 멤버 정보 입력
+    private void EnterMemberInfo(string tableName)
+    {
+        memberInputWindow.Setting(tableName, true);
+    }
+    
     // 멤버 생성
-    private void CreateMember(string tableName)
+    public void CreateMember(string tableName, string memberName)
     {
         TableManager tableManager = TableManager.Instance;
         var table = tableManager.GetTableView(tableName);
-
-        var name = table.TableName;
+        
         var count = table.CurMemberCount;
         
         if (table != null)
@@ -87,10 +93,13 @@ public class TablePresenter : MonoBehaviour
             }
             
             var member = Instantiate(_memberPrefab, table.MemberContainer);
+
+            member.ModifyMemberCallback(ModifyMember);
             
-            tableManager.CreateMember(name, $"멤버 {count}", member);
+            member.Setting(tableName, memberName);
+            tableManager.CreateMember(tableName, memberName, member);
             
-            var members =  tableManager.GetMembers(name);
+            var members =  tableManager.GetMembers(tableName);
             table.UpdateCount(count + 1);
             table.UpdateMemberPositions(members);
         }
@@ -108,7 +117,7 @@ public class TablePresenter : MonoBehaviour
         
         if (table != null)
         {
-            table.SetActiveState();
+            table.SetActiveState(true);
             CreateTable();
         }
         else
@@ -117,10 +126,20 @@ public class TablePresenter : MonoBehaviour
         }
     }
     
-    // 테이블 수정
-    private void ModifyTable(string tableName)
+    // 멤버 수저
+    public void ModifyMember(string tableName, string memberName)
     {
+        memberInputWindow.Setting(tableName, false, memberName);
+    }
+    
+    // 멤버 수정
+    public void ModifyMember(string tableName, string memberName, string oidMemberName)
+    {
+        TableManager tableManager = TableManager.Instance;
+        tableManager.RenameMember(tableName, oidMemberName, memberName);
         
+        var member =  tableManager.GetMemberView(tableName, memberName);
+        member.Setting(tableName, memberName);
     }
     
     // 테이블 컨테이너 크기 갱신

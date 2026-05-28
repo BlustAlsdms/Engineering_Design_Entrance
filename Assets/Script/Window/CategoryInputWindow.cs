@@ -33,6 +33,19 @@ public class CategoryInputWindow : MonoBehaviour
     private void OnClickYes()
     {
         var name = nameInput.text;
+        
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            Debug.Log("카테고리를 입력하세요");
+            return;
+        }
+        
+        if (MenuManager.Instance.HasCategory(name))
+        {
+            Debug.Log("이미 존재하는 카테고리 이름입니다.");
+            return;
+        }
+        
         var color = GetColor(colorDropdown.value);
 
         _menuPresenter.ModifyCategory(name, color);

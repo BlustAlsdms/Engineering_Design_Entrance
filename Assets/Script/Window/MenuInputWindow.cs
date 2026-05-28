@@ -61,8 +61,6 @@ public class MenuInputWindow : MonoBehaviour
             Debug.Log("이미 존재하는 메뉴 이름입니다.");
             return;
         }
-
-        Debug.Log($"{_categoryName}, {menuName}, {price}");
         
         if (_creationPurpose)
         {

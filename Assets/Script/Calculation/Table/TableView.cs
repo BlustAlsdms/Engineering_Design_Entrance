@@ -1,4 +1,5 @@
-﻿using System;
+﻿using TMPro;
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
@@ -9,6 +10,8 @@ public class TableView : MonoBehaviour
     private string _tableName;
     
     [Header("UI")]
+    [SerializeField] private TMP_Text _tableNameText;
+    [SerializeField] private TMP_Text _tablePriceText;
     [SerializeField] private LongPressButton _addButton;
     [SerializeField] private LongPressButton _tableButton;
     
@@ -28,17 +31,6 @@ public class TableView : MonoBehaviour
     public int CurMemberCount => _curMemberCount;
     public Transform MemberContainer => memberContainer;
     
-    // 초기 세팅
-    public void Initialize(string name)
-    {
-        _tableName = name;
-        _addButton.onClick += AddTable;
-        _tableButton.onClick += AddMember;
-        _tableButton.onLongPress += ModifyTable;    
-        
-        SetEmptyState();
-    }
-
     // 멤버 수 갱신
     public void UpdateCount(int count) =>  _curMemberCount = count;
 
@@ -49,21 +41,33 @@ public class TableView : MonoBehaviour
     
     private void AddTable() => _onClickAddTable?.Invoke(_tableName);                   // 테이블 생성
     private void AddMember() => _onClickAddMember?.Invoke(_tableName);                 // 멤버 생성
-    private void ModifyTable() => _onLongClickModifyTable?.Invoke(_tableName);        // 테이블 수정
+    private void ModifyTable() => _onLongClickModifyTable?.Invoke(_tableName);          // 테이블 수정
     
-    // 테이블 비활성화
-    public void SetEmptyState()
+    // 초기 세팅
+    public void Initialize(string name)
     {
-        _addButton.gameObject.SetActive(true);
-        _tableButton.gameObject.SetActive(false);
+        _tableName = name;
+        _addButton.onClick += AddTable;
+        _tableButton.onClick += AddMember;
+        _tableButton.onLongPress += ModifyTable;    
+        
+        SetActiveState(false);
+        Setting(name);
     }
     
-    // 테이블 활성화
-    public void SetActiveState()
+    // 정보 세팅
+    public void Setting(string tableName)
     {
-        _addButton.gameObject.SetActive(false);
-        _tableButton.gameObject.SetActive(true);
+        _tableNameText.text = tableName;
     }
+    
+    // 테이블 활성화 여부
+    public void SetActiveState(bool isActive)
+    {
+        _addButton.gameObject.SetActive(!isActive);
+        _tableButton.gameObject.SetActive(isActive);
+    }
+    
     
     // 멤버들 배열 맞추기
     public void UpdateMemberPositions(List<MemberData> members)

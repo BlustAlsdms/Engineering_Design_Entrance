@@ -84,7 +84,7 @@ public class MenuPresenter : MonoBehaviour
         return null;
     }
 
-    // 카테고리 수정
+    // 카테고리 수정 입력
     private void EnterModifyCategoryInfo(CategoryView info)
     {
         _categoryInputWindow.Setting(info.Name);

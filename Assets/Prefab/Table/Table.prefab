@@ -51,6 +51,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 143da66123154732a7711fe8ccb80112, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TableView
+  _tableNameText: {fileID: 6649739261476316560}
+  _tablePriceText: {fileID: 5247649836558671730}
   _addButton: {fileID: 6676137694491644679}
   _tableButton: {fileID: 2206557870046544091}
   memberContainer: {fileID: 7812729701915580294}
@@ -203,6 +205,28 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1131343121807880523, guid: b427303280ad37046bcd29a7dfc3e40f, type: 3}
   m_PrefabInstance: {fileID: 2743067668204463064}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5247649836558671730 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7980994523299380394, guid: b427303280ad37046bcd29a7dfc3e40f, type: 3}
+  m_PrefabInstance: {fileID: 2743067668204463064}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &6649739261476316560 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8816301095252657736, guid: b427303280ad37046bcd29a7dfc3e40f, type: 3}
+  m_PrefabInstance: {fileID: 2743067668204463064}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1001 &6824870175926403475
 PrefabInstance:
   m_ObjectHideFlags: 0
