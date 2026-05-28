@@ -16,7 +16,9 @@ public class CategoryView : MonoBehaviour
     private RectTransform _rect;
     private LongPressButton _button;
     private Image _image;
+    private Image _categoryImage;
     private Color _originalColor;
+    
 
     private const float BaseHeight = 160f;
     private const float ExtensionHeight = 80f;
@@ -33,7 +35,8 @@ public class CategoryView : MonoBehaviour
     {
         _rect =  GetComponent<RectTransform>();
         _button = _categoryView.GetComponent<LongPressButton>();
-        _image = _categoryView.GetComponent<Image>();
+        _image = GetComponent<Image>();
+        _categoryImage = _categoryView.GetComponent<Image>();
         _originalColor = _image.color;
     }
     
@@ -41,12 +44,22 @@ public class CategoryView : MonoBehaviour
     {
         _button.onClick += SelectCategory;
     }
-
-    // 이름 세팅
-    public void Setting(string rename)
+    
+    // 세팅
+    public void Setting(string rename, Color color)
     {
         _name = rename;
         _nameText.text = _name;
+        _originalColor = color;
+
+        ApplyColor(color);
+    }
+    
+    // 색 적용
+    private void ApplyColor(Color color)
+    {
+        _categoryImage.color = color;
+        _image.color = Darken(color, 0.5f);
     }
 
     public Transform GetMenuContainer() =>  _menuContainer;
@@ -65,7 +78,7 @@ public class CategoryView : MonoBehaviour
             // 색 반전
             Color color = _originalColor;
 
-            _image.color = new Color(
+            _categoryImage.color = new Color(
                 1f - color.r,
                 1f - color.g,
                 1f - color.b,
@@ -75,7 +88,7 @@ public class CategoryView : MonoBehaviour
         else
         {
             // 원래 색 복구
-            _image.color = _originalColor;
+            _categoryImage.color = _originalColor;
         }
     }
     
@@ -94,5 +107,11 @@ public class CategoryView : MonoBehaviour
         size.y = BaseHeight + Mathf.Max(0, rows - 1) * rowHeight;
 
         _rect.sizeDelta = size;
+    }
+    
+    private Color Darken(Color c, float amount)
+    {
+        // amount = 0~1 (1에 가까울수록 더 어두워짐)
+        return Color.Lerp(c, Color.black, amount);
     }
 }

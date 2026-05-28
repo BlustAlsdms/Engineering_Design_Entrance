@@ -13,6 +13,7 @@ public class MenuPresenter : MonoBehaviour
     
     [Header("Window")]
     [SerializeField] private MenuInputWindow _menuInputWindow;
+    [SerializeField] private CategoryInputWindow _categoryInputWindow;
 
     private CategoryView _targetCategory;
     private MenuView _targetMenu;
@@ -23,6 +24,7 @@ public class MenuPresenter : MonoBehaviour
         _menuCommandView.AddCategoryCallback(CreateCategory);
         _menuCommandView.AddMenuCallback(AddMenu);
         _menuCommandView.ModifyCallback(Modify);
+        _menuCommandView.DeleteCallback(Delete);
     }
 
     // 카테고리 생성
@@ -34,7 +36,7 @@ public class MenuPresenter : MonoBehaviour
         var view = category.GetComponent<CategoryView>();
         var newName = MakeCategoryName(_curCategoryN);
         
-        view.Setting(newName);
+        view.Setting(newName, Color.yellow);
         view.SelectCategory(GetCategoryTarget);
 
         MenuManager manager = MenuManager.Instance;
@@ -79,6 +81,12 @@ public class MenuPresenter : MonoBehaviour
             return _targetMenu.CategoryAffiliation;
 
         return null;
+    }
+
+    // 카테고리 수정
+    private void EnterModifyCategoryInfo()
+    {
+        _categoryInputWindow.Setting(_targetCategory.Name);
     }
 
     // 메뉴 추가
@@ -162,7 +170,7 @@ public class MenuPresenter : MonoBehaviour
     {
         if (_targetCategory != null)
         {
-            // 카테고리 수정
+            EnterModifyCategoryInfo();
         }
         else if (_targetMenu != null)
         {
@@ -179,20 +187,54 @@ public class MenuPresenter : MonoBehaviour
     {
         if (_targetCategory != null)
         {
-            // 카테고리 수정
+            
         }
         else if (_targetMenu != null)
         {
-            
+            DeleteMenu(_targetMenu);
         }
         else
         {
             Debug.Log("선택된 오브젝트가 없습니다.");
         }
     }
+    
+    // 카테고리 수정
+    public void ModifyCategory(string name, Color color)
+    {
+        if (_targetCategory == null)
+        {
+            Debug.LogError("수정 대상 카테고리가 없습니다.");
+            return;
+        }
+
+        var colorChanged = (_targetCategory.OriginalColor == color);
+        
+        MenuManager manager = MenuManager.Instance;
+        manager.RenameCategory(_targetCategory.Name, name);
+        
+        _targetCategory.Setting(name, color);
+            
+        if (colorChanged)
+        {
+            MenuColorChange(color);
+        }
+    }
+
+    // 메뉴 색 변경
+    private void MenuColorChange(Color color)
+    {
+        MenuManager manager = MenuManager.Instance;
+        var info = manager.GetMenus(_targetCategory.Name);
+
+        foreach (var menu in info)
+        {
+            menu.View.ColorDetermination(color);
+        }
+    }
 
     // 메뉴 수정
-    public void ModifyMenu(string categoryName, string menuName, string price)
+    public void ModifyMenu(string categoryName, string oidName, string menuName, string price)
     {
         if (_targetMenu == null)
         {
@@ -200,15 +242,40 @@ public class MenuPresenter : MonoBehaviour
             return;
         }
 
-        _targetMenu.Setting(categoryName, menuName, price);
-
         MenuManager manager = MenuManager.Instance;
-        manager.UpdateMenu(categoryName, menuName);
+        manager.RenameMenu(categoryName, oidName ,menuName);
+        
+        _targetMenu.Setting(categoryName, menuName, price);
     }
     
     // 메뉴 삭제
-    public void DeleteMenu(string categoryName, string menuName)
+    public void DeleteMenu(MenuView info)
     {
+        if (_targetMenu == null)
+        {
+            Debug.LogError("삭제 대상 메뉴가 없습니다.");
+            return;
+        }
         
+        // 테이블에 존재한 메뉴인지 검토하기 (추우 테이블 만들 떄 같이 만들기)
+        
+        DeleteMenuTransition(info.CategoryAffiliation, info.MenuName);
+    }
+    
+    // 메뉴 삭제 이행
+    private void DeleteMenuTransition(string categoryName, string menuName)
+    {
+        MenuManager manager = MenuManager.Instance;
+        
+        var view = manager.GetMenu(categoryName, menuName);
+        
+        if (view == null)
+        {
+            Debug.LogError($"메뉴를 찾을 수 없음: {categoryName} / {menuName}");
+            return;
+        }
+        
+        manager.DeleteMenu(categoryName,menuName);
+        view.Destroy();
     }
 }

@@ -60,14 +60,16 @@ public class MenuView : MonoBehaviour
     public void ColorDetermination(Color color)
     {
         _originalColor = new Color(
-            Mathf.Clamp01(color.r + 0.2f),
-            Mathf.Clamp01(color.g + 0.2f),
-            Mathf.Clamp01(color.b + 0.2f),
+            Mathf.Clamp01(color.r - 0.2f),
+            Mathf.Clamp01(color.g - 0.2f),
+            Mathf.Clamp01(color.b - 0.2f),
             color.a
         );
+        
+        _image.color = _originalColor;
     }
 
-    // 카테고리 선택 표시
+    // 메뉴 선택 표시
     public void SelectDisplay(bool whether)
     {
         if (whether)
@@ -87,5 +89,11 @@ public class MenuView : MonoBehaviour
             // 원래 색 복구
             _image.color = _originalColor;
         }
+    }
+    
+    // 메뉴 삭제 (자기)
+    public void Destroy()
+    {
+        gameObject.SetActive(false);
     }
 }

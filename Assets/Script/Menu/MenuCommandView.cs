@@ -26,6 +26,7 @@ public class MenuCommandView : MonoBehaviour
         _addCategory.onClick.AddListener(AddCategory);
         _addMenu.onClick.AddListener(AddMenu);
         _modifyButton.onClick.AddListener(Modify);
+        _deleteButton.onClick.AddListener(Delete);
     }
 
     // 카테고리 추가
@@ -44,5 +45,11 @@ public class MenuCommandView : MonoBehaviour
     private void Modify()
     {
         _onClickModify?.Invoke();
+    }
+    
+    // 삭제하기
+    private void Delete()
+    {
+        _onClickDelete?.Invoke();
     }
 }

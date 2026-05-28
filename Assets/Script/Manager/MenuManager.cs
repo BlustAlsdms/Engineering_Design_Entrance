@@ -76,6 +76,16 @@ public class MenuManager : Singleton<MenuManager>
         category.CategoryName = newName;
         return true;
     }
+    
+    /// <summary>
+    /// 카테고리 이름으로 메뉴 리스트 반환
+    /// </summary>
+    public List<MenuData> GetMenus(string categoryName)
+    {
+        var category = GetCategoryData(categoryName);
+
+        return category?.Menus;
+    }
 
     /// <summary>
     /// 카테고리 내부 메뉴 전체 삭제
@@ -150,7 +160,11 @@ public class MenuManager : Singleton<MenuManager>
             return false;
         }
 
-        menu.View = newMenuView;
+        if (newMenuView != null)
+        {
+            menu.View = newMenuView;   
+        }
+        
         return true;
     }
 
@@ -205,6 +219,38 @@ public class MenuManager : Singleton<MenuManager>
 
         return true;
     }
+    
+    /// <summary>
+    /// 메뉴 이름 변경
+    /// </summary>
+    public bool RenameMenu(string categoryName, string oldMenuName, string newMenuName)
+    {
+        var category = GetCategoryData(categoryName);
+
+        if (category == null)
+        {
+            Debug.LogWarning($"카테고리 없음 : {categoryName}");
+            return false;
+        }
+
+        var menu = GetMenuData(category, oldMenuName);
+
+        if (menu == null)
+        {
+            Debug.LogWarning($"메뉴 없음 : {oldMenuName}");
+            return false;
+        }
+
+        // 같은 이름의 메뉴가 이미 존재하는지 확인
+        if (GetMenuData(category, newMenuName) != null)
+        {
+            Debug.LogWarning($"이미 존재하는 메뉴 이름 : {newMenuName}");
+            return false;
+        }
+
+        menu.MenuName = newMenuName;
+        return true;
+    }
 
     #endregion
 
@@ -254,7 +300,7 @@ public class MenuManager : Singleton<MenuManager>
     /// <summary>
     /// 카테고리 데이터 검색
     /// </summary>
-    private CategoryData GetCategoryData(string categoryName)
+    public CategoryData GetCategoryData(string categoryName)
     {
         return _categories.Find(c => c.CategoryName == categoryName);
     }

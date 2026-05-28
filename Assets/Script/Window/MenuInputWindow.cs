@@ -16,6 +16,7 @@ public class MenuInputWindow : MonoBehaviour
     [SerializeField] private string _categoryName;
 
     private bool _creationPurpose;
+    private string _oidMenuName;
 
     private void Awake()
     {
@@ -30,6 +31,7 @@ public class MenuInputWindow : MonoBehaviour
         gameObject.SetActive(true);
 
         _categoryName = categoryName;
+        _oidMenuName = name;
 
         nameInput.text = name ?? "";
         priceInput.text = price.ToString();
@@ -68,7 +70,7 @@ public class MenuInputWindow : MonoBehaviour
         }
         else
         {
-            _menuPresenter.ModifyMenu(_categoryName, menuName, menuPrice);
+            _menuPresenter.ModifyMenu(_categoryName, _oidMenuName , menuName, menuPrice);
         }
         
         Close();
