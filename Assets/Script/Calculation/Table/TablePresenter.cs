@@ -12,6 +12,9 @@ public class TablePresenter : MonoBehaviour
 
     [Header("창 오브젝트")] 
     [SerializeField] private ChoiceWindow deleteTableChoiceWindow;
+
+    [Header("디버깅")] 
+    [SerializeField] private TableView view;
     
     private Dictionary<int, TableView> _tableMap = new(); 
     private Dictionary<int, List<(int, MemberView)>> _memberMap = new();
@@ -27,7 +30,20 @@ public class TablePresenter : MonoBehaviour
     
     private void Start()
     {
-        CreateTable();
+        if (view == null)
+        {
+            CreateTable();    
+        }
+        else
+        {
+            view.Initialize(224);
+            view.AddTableCallback(HandleAddTable);
+            view.AddMemberCallback(CreateMember);
+            view.DeleteTableCallback(ShowDeleteTableWindow);
+            _tableMap.Add(224, view);
+        
+            UpdateParentWidth();
+        }
     }
 
     // 테이블 생성
