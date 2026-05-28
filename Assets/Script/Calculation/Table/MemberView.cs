@@ -37,6 +37,11 @@ public class MemberView : MonoBehaviour
         _memberNameText.text = _memberName;
     }
 
+    public void Delete()
+    {
+        Destroy(gameObject);
+    }
+
     public void PriceSetting(int price)
     {
         _memberPriceText.text = price.ToString();   

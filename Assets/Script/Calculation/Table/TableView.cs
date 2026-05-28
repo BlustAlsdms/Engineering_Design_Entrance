@@ -68,6 +68,11 @@ public class TableView : MonoBehaviour
         _tableButton.gameObject.SetActive(isActive);
     }
     
+    // 테이블 삭제
+    public void Delete()
+    {
+        Destroy(gameObject);
+    }
     
     // 멤버들 배열 맞추기
     public void UpdateMemberPositions(List<MemberData> members)

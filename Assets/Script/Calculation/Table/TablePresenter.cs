@@ -13,6 +13,8 @@ public class TablePresenter : MonoBehaviour
     [Header("창 오브젝트")] 
     [SerializeField] private ChoiceWindow deleteTableChoiceWindow;
     [SerializeField] private MemberInputWindow memberInputWindow;
+    [SerializeField] private TableInputWindow tableInputWindow;
+    [SerializeField] private ModifyMemberInputWindow modifyMemberInputWindow;
 
     [Header("디버깅")] 
     [SerializeField] private TableView _view;
@@ -42,7 +44,7 @@ public class TablePresenter : MonoBehaviour
             _view.Initialize(name);
             _view.AddTableCallback(HandleAddTable);
             _view.AddMemberCallback(EnterMemberInfo);
-            //_view.ModifyTableCallback(ModifyTable);
+            _view.ModifyTableCallback(EnterTableInfo);
             
             TableManager tableManager = TableManager.Instance;
             tableManager.CreateTable(name, _view);
@@ -62,18 +64,48 @@ public class TablePresenter : MonoBehaviour
         table.Initialize(name);
         table.AddTableCallback(HandleAddTable);
         table.AddMemberCallback(EnterMemberInfo);
-        //table.ModifyTableCallback(ModifyTable);
+        table.ModifyTableCallback(EnterTableInfo);
 
         TableManager tableManager = TableManager.Instance;
         tableManager.CreateTable(name, table);
         
         UpdateParentWidth();
     }
+
+    // 수정할 테이블 입력
+    private void EnterTableInfo(string tableName)
+    {
+        tableInputWindow.Setting(tableName);
+    }
+    
+    // 테이블 수정
+    public void ModifyTable(string tableName, string oidName)
+    {
+        TableManager tableManager = TableManager.Instance;
+        
+        tableManager.RenameTable(oidName, tableName);
+        
+        var table = tableManager.GetTableView(tableName);
+        table.Setting(tableName);
+    }
+    
+    // 테이블 삭제
+    public void DeleteTable(string tableName)
+    {
+        TableManager tableManager = TableManager.Instance;
+        var table = tableManager.GetTableView(tableName);
+        
+        tableManager.ClearTable(tableName);
+        tableManager.DeleteTable(tableName);
+
+        table.Delete();
+        UpdateParentWidth();
+    }
     
     // 생성할 멤버 정보 입력
     private void EnterMemberInfo(string tableName)
     {
-        memberInputWindow.Setting(tableName, true);
+        memberInputWindow.Setting(tableName);
     }
     
     // 멤버 생성
@@ -126,10 +158,10 @@ public class TablePresenter : MonoBehaviour
         }
     }
     
-    // 멤버 수저
+    // 멤버 수정 입력 창
     public void ModifyMember(string tableName, string memberName)
     {
-        memberInputWindow.Setting(tableName, false, memberName);
+        modifyMemberInputWindow.Setting(tableName, memberName);
     }
     
     // 멤버 수정
@@ -142,7 +174,25 @@ public class TablePresenter : MonoBehaviour
         member.Setting(tableName, memberName);
     }
     
-    // 테이블 컨테이너 크기 갱신
+    // 멤버 삭제
+    public void DeleteMember(string tableName, string memberName)
+    {
+        TableManager tableManager = TableManager.Instance;
+        var table =  tableManager.GetTableView(tableName);
+        var members =  tableManager.GetMembers(tableName);
+        var member =  tableManager.GetMemberView(tableName,  memberName);
+        
+        tableManager.DeleteMember(tableName, memberName);
+        member.Delete();
+
+        if (members.Count > 0)
+        {
+            table.UpdateCount(table.CurMemberCount - 1);
+            table.UpdateMemberPositions(members);   
+        }
+    }
+    
+    // 테이블 컨테이너 크기 갱신   
     private void UpdateParentWidth()
     {
         if (_parentRect == null) return;

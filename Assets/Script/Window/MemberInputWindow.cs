@@ -11,9 +11,7 @@ public class MemberInputWindow : MonoBehaviour
     [SerializeField] private Button checkButton;
     [SerializeField] private Button cancelButton;
     
-    private bool _creationPurpose;
     private string _tableName;
-    private string _oidMemberName;
 
     private void Awake()
     {
@@ -22,16 +20,12 @@ public class MemberInputWindow : MonoBehaviour
         cancelButton.onClick.AddListener(Close);
     }
     
-    public void Setting(string tableName, bool creationPurpose, string name = null)
+    public void Setting(string tableName)
     {
         gameObject.SetActive(true);
 
         _tableName = tableName;
-        _oidMemberName = name;
-        
-        nameInput.text = name ?? "";
-
-        _creationPurpose = creationPurpose;
+        nameInput.text = "";
     }
     
     private void OnClickYes()
@@ -44,20 +38,13 @@ public class MemberInputWindow : MonoBehaviour
             return;
         }
         
-        if (TableManager.Instance.HasMember(_tableName, name) && _creationPurpose)
+        if (TableManager.Instance.HasMember(_tableName, name))
         {
             Debug.Log("이미 존재하는 멤버입니다.");
             return;
         }
         
-        if (_creationPurpose)
-        {
-            _tablePresenter.CreateMember(_tableName, name);
-        }
-        else
-        {
-            _tablePresenter.ModifyMember(_tableName, name, _oidMemberName);
-        }
+        _tablePresenter.CreateMember(_tableName, name);
        
         Close();
     }
