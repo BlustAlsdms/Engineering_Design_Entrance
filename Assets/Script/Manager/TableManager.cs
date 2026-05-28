@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary>
 /// 계산 관련 데이터 관리 매니저
 /// </summary>
-public class CalculationManager : Singleton<CalculationManager>
+public class TableManager : Singleton<TableManager>
 {
     [SerializeField]
     private List<TableData> _tables = new List<TableData>();
