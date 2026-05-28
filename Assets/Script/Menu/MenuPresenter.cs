@@ -14,6 +14,7 @@ public class MenuPresenter : MonoBehaviour
     [Header("Window")]
     [SerializeField] private MenuInputWindow _menuInputWindow;
     [SerializeField] private CategoryInputWindow _categoryInputWindow;
+    [SerializeField] private DeleteCategoryWindow _deleteCategoryWindow;
 
     private CategoryView _targetCategory;
     private MenuView _targetMenu;
@@ -84,11 +85,48 @@ public class MenuPresenter : MonoBehaviour
     }
 
     // 카테고리 수정
-    private void EnterModifyCategoryInfo()
+    private void EnterModifyCategoryInfo(CategoryView info)
     {
-        _categoryInputWindow.Setting(_targetCategory.Name);
+        _categoryInputWindow.Setting(info.Name);
     }
+    
+    // 카테고리 삭제
+    private void DeleteCategory(CategoryView info)
+    {
+        if (_targetCategory == null)
+        {
+            Debug.LogError("삭제 대상 카테고리가 없습니다.");
+            return;
+        }
 
+        MenuManager manager = MenuManager.Instance;
+        var data = manager.GetMenus(info.Name);
+        
+        if (data.Count > 0)
+        {
+            Debug.Log("카테고리 내부에 메뉴가 존재합니다.");
+            _deleteCategoryWindow.Setting();
+            
+        }
+        else
+        {
+            DeleteCategoryTransition();
+        }
+    }
+    
+    // 카테고리 삭제 이행
+    public void DeleteCategoryTransition()
+    {
+        MenuManager manager = MenuManager.Instance;
+        var view = _targetCategory;
+        _targetCategory = null;
+        
+        manager.ClearCategory(view.Name);
+        manager.DeleteCategory(view.Name);
+
+        view.Destroy();
+    }
+    
     // 메뉴 추가
     private void AddMenu()
     {
@@ -142,7 +180,8 @@ public class MenuPresenter : MonoBehaviour
 
         manager.CreateMenu(categoryName, menuName, view);
 
-        category.ContainerSizeUpdate();
+        var menuN = manager.GetMenuCount(categoryName);
+        category.ContainerSizeUpdate(menuN);
     }
 
     // 메뉴 선택
@@ -170,7 +209,7 @@ public class MenuPresenter : MonoBehaviour
     {
         if (_targetCategory != null)
         {
-            EnterModifyCategoryInfo();
+            EnterModifyCategoryInfo(_targetCategory);
         }
         else if (_targetMenu != null)
         {
@@ -187,7 +226,7 @@ public class MenuPresenter : MonoBehaviour
     {
         if (_targetCategory != null)
         {
-            
+            DeleteCategory(_targetCategory);
         }
         else if (_targetMenu != null)
         {
@@ -208,7 +247,7 @@ public class MenuPresenter : MonoBehaviour
             return;
         }
 
-        var colorChanged = (_targetCategory.OriginalColor == color);
+        var colorChanged = (_targetCategory.OriginalColor != color);
         
         MenuManager manager = MenuManager.Instance;
         manager.RenameCategory(_targetCategory.Name, name);
@@ -276,6 +315,11 @@ public class MenuPresenter : MonoBehaviour
         }
         
         manager.DeleteMenu(categoryName,menuName);
+        _targetMenu = null;
         view.Destroy();
+        
+        var category = manager.GetCategoryView(categoryName);
+        var menuN = manager.GetMenuCount(categoryName);
+        category.ContainerSizeUpdate(menuN);
     }
 }

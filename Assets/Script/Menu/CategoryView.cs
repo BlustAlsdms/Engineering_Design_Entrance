@@ -18,7 +18,7 @@ public class CategoryView : MonoBehaviour
     private Image _image;
     private Image _categoryImage;
     private Color _originalColor;
-    
+    private bool _select;
 
     private const float BaseHeight = 160f;
     private const float ExtensionHeight = 80f;
@@ -58,7 +58,20 @@ public class CategoryView : MonoBehaviour
     // 색 적용
     private void ApplyColor(Color color)
     {
-        _categoryImage.color = color;
+        if (!_select)
+        {
+            _categoryImage.color = color;
+        }
+        else
+        {
+            _categoryImage.color = new Color(
+                1f - color.r,
+                1f - color.g,
+                1f - color.b,
+                color.a
+            );
+        }
+       
         _image.color = Darken(color, 0.5f);
     }
 
@@ -73,6 +86,7 @@ public class CategoryView : MonoBehaviour
     // 카테고리 선택 표시
     public void SelectDisplay(bool whether)
     {
+        _select =  whether;
         if (whether)
         {
             // 색 반전
@@ -92,10 +106,11 @@ public class CategoryView : MonoBehaviour
         }
     }
     
-    // 컨테이너 크기 업데이트 (메뉴 추가)
-    public void ContainerSizeUpdate()
+    // 컨테이너 크기 업데이트 (메뉴 비례)
+    public void ContainerSizeUpdate(int menuN)
     {
-        int child = _menuContainer.childCount;
+        int child = menuN;
+        Debug.Log($"현재 카테고리의 메뉴 수 : {child}");
 
         int itemsPerRow = 2;
         float rowHeight = ExtensionHeight;
@@ -113,5 +128,10 @@ public class CategoryView : MonoBehaviour
     {
         // amount = 0~1 (1에 가까울수록 더 어두워짐)
         return Color.Lerp(c, Color.black, amount);
+    }
+
+    public void Destroy()
+    {
+        Destroy(gameObject);
     }
 }

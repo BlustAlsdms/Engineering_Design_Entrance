@@ -94,6 +94,6 @@ public class MenuView : MonoBehaviour
     // 메뉴 삭제 (자기)
     public void Destroy()
     {
-        gameObject.SetActive(false);
+        Destroy(gameObject);
     }
 }
