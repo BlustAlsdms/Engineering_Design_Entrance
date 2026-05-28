@@ -6,8 +6,8 @@ using System.Collections.Generic;
 
 public class TableView : MonoBehaviour
 {
-    private int _id;
- 
+    private string _tableName;
+    
     [Header("UI")]
     [SerializeField] private LongPressButton _addButton;
     [SerializeField] private LongPressButton _tableButton;
@@ -17,34 +17,39 @@ public class TableView : MonoBehaviour
     
     [Header("설정")]
     [SerializeField] private float memberRadius = 150f;          // 멤버 배치의 기준 반지름
+
+    private int _curMemberCount = 0;
     
-    private List<MemberView> _members = new();
-    private const int MaxMemberCount = 8;
+    private Action<string> _onClickAddTable;
+    private Action<string> _onClickAddMember;
+    private Action<string> _onLongClickModifyTable;
     
-    private Action<int> _onClickAddTable;
-    private Action<int> _onClickAddMember;
-    private Action<int> _onLongClickDeleteTable;
+    public string TableName => _tableName;
+    public int CurMemberCount => _curMemberCount;
+    public Transform MemberContainer => memberContainer;
     
     // 초기 세팅
-    public void Initialize(int id)
+    public void Initialize(string name)
     {
-        _id = id;
-        
+        _tableName = name;
         _addButton.onClick += AddTable;
         _tableButton.onClick += AddMember;
-        _tableButton.onLongPress += DeleteTable;    
+        _tableButton.onLongPress += ModifyTable;    
         
         SetEmptyState();
     }
 
+    // 멤버 수 갱신
+    public void UpdateCount(int count) =>  _curMemberCount = count;
+
     // 콜백 전달
-    public void AddTableCallback(Action<int> callback) => _onClickAddTable = callback;
-    public void AddMemberCallback(Action<int> callback) =>  _onClickAddMember = callback;
-    public void DeleteTableCallback(Action<int> callback) => _onLongClickDeleteTable = callback;
+    public void AddTableCallback(Action<string> callback) => _onClickAddTable = callback;
+    public void AddMemberCallback(Action<string> callback) =>  _onClickAddMember = callback;
+    public void ModifyTableCallback(Action<string> callback) =>  _onLongClickModifyTable = callback;
     
-    private void AddTable() => _onClickAddTable?.Invoke(_id);                   // 테이블 생성
-    private void AddMember() => _onClickAddMember?.Invoke(_id);                 // 멤버 생성
-    private void DeleteTable() => _onLongClickDeleteTable?.Invoke(_id);         // 테이블 삭제
+    private void AddTable() => _onClickAddTable?.Invoke(_tableName);                   // 테이블 생성
+    private void AddMember() => _onClickAddMember?.Invoke(_tableName);                 // 멤버 생성
+    private void ModifyTable() => _onLongClickModifyTable?.Invoke(_tableName);        // 테이블 수정
     
     // 테이블 비활성화
     public void SetEmptyState()
@@ -60,31 +65,10 @@ public class TableView : MonoBehaviour
         _tableButton.gameObject.SetActive(true);
     }
     
-    // 멤버 생성
-    public void CreateMember(MemberView memberPrefab)
+    // 멤버들 배열 맞추기
+    public void UpdateMemberPositions(List<MemberData> members)
     {
-        if (_members.Count >= MaxMemberCount)
-        {
-            Debug.Log("최대 인원입니다.");
-            return;
-        }
-
-        var member = Instantiate(memberPrefab, memberContainer);
-
-        _members.Add(member);
-
-        UpdateMemberPositions();
-    }
-    
-    // 테이블 삭제
-    private void OnDestroy()
-    {
-        Destroy(gameObject);
-    }
-    
-    private void UpdateMemberPositions()
-    {
-        int count = _members.Count;
+        int count = _curMemberCount;
 
         float angleStep = 360f / count;
 
@@ -95,7 +79,7 @@ public class TableView : MonoBehaviour
             float x = Mathf.Cos(angle) * memberRadius;
             float y = Mathf.Sin(angle) * memberRadius;
 
-            _members[i].transform.localPosition = new Vector3(x, y, 0f);
+            members[i].view.transform.localPosition = new Vector3(x, y, 0f);
         }
     }
 }

@@ -14,13 +14,13 @@ public class TablePresenter : MonoBehaviour
     [SerializeField] private ChoiceWindow deleteTableChoiceWindow;
 
     [Header("디버깅")] 
-    [SerializeField] private TableView view;
+    [SerializeField] private TableView _view;
     
-    private Dictionary<int, TableView> _tableMap = new(); 
-    private Dictionary<int, List<(int, MemberView)>> _memberMap = new();
-    private int _nextId;
+    private int _nextId = 1;
     
     private RectTransform _parentRect;
+    
+    private const int MaxMemberCount = 8;
     private const float TABLE_WIDTH = 1080f;
     
     private void Awake()
@@ -30,17 +30,21 @@ public class TablePresenter : MonoBehaviour
     
     private void Start()
     {
-        if (view == null)
+        if (_view == null)
         {
             CreateTable();    
         }
         else
         {
-            view.Initialize(224);
-            view.AddTableCallback(HandleAddTable);
-            view.AddMemberCallback(CreateMember);
-            view.DeleteTableCallback(ShowDeleteTableWindow);
-            _tableMap.Add(224, view);
+            var name = "테스트";
+            
+            _view.Initialize(name);
+            _view.AddTableCallback(HandleAddTable);
+            _view.AddMemberCallback(CreateMember);
+            _view.ModifyTableCallback(ModifyTable);
+            
+            TableManager tableManager = TableManager.Instance;
+            tableManager.CreateTable(name, _view);
         
             UpdateParentWidth();
         }
@@ -52,65 +56,81 @@ public class TablePresenter : MonoBehaviour
         var table = Instantiate(_tablePrefab, _parent);
 
         int id = _nextId++;
+        var name = $"테이블 {id}";
 
-        table.Initialize(id);
+        table.Initialize(name);
         table.AddTableCallback(HandleAddTable);
         table.AddMemberCallback(CreateMember);
-        table.DeleteTableCallback(ShowDeleteTableWindow);
+        table.ModifyTableCallback(ModifyTable);
 
-        _tableMap.Add(id, table);
+        TableManager tableManager = TableManager.Instance;
+        tableManager.CreateTable(name, table);
         
         UpdateParentWidth();
     }
     
     // 멤버 생성
-    private void CreateMember(int tableId)
+    private void CreateMember(string tableName)
     {
-        if (_tableMap.TryGetValue(tableId, out var table))
+        TableManager tableManager = TableManager.Instance;
+        var table = tableManager.GetTableView(tableName);
+
+        var name = table.TableName;
+        var count = table.CurMemberCount;
+        
+        if (table != null)
         {
-            table.CreateMember(_memberPrefab);
+            if (count >= MaxMemberCount)
+            {
+                Debug.Log("최대 인원입니다.");
+                return;
+            }
+            
+            var member = Instantiate(_memberPrefab, table.MemberContainer);
+            
+            tableManager.CreateMember(name, $"멤버 {count}", member);
+            
+            var members =  tableManager.GetMembers(name);
+            table.UpdateCount(count + 1);
+            table.UpdateMemberPositions(members);
+        }
+        else
+        {
+            Debug.LogError($"{tableName}라는 테이블은 존재하지 않습니다.");
         }
     }
     
     // 테이블 데이터 추가
-    private void HandleAddTable(int id)
+    private void HandleAddTable(string tableName)
     {
-        if (_tableMap.TryGetValue(id, out var table))
+        TableManager tableManager = TableManager.Instance;
+        var table = tableManager.GetTableView(tableName);
+        
+        if (table != null)
         {
             table.SetActiveState();
             CreateTable();
         }
-    }
-    
-    // 테이블 삭제 메세지 표시
-    private void ShowDeleteTableWindow(int id)
-    {
-        deleteTableChoiceWindow.Setting(() => DeleteTable(id));
-    }
-    
-    // 테이블 삭제
-    private bool DeleteTable(int id)
-    {
-        if (_tableMap.TryGetValue(id, out var table))
+        else
         {
-            Destroy(table.gameObject);
-            _tableMap.Remove(id);
-            UpdateParentWidth();
-            
-            Debug.Log($"테이블 삭제 완료 : {id}");
-
-            return true;
+            Debug.LogError($"{tableName}라는 테이블은 존재하지 않습니다.");
         }
-
-        return false;
+    }
+    
+    // 테이블 수정
+    private void ModifyTable(string tableName)
+    {
+        
     }
     
     // 테이블 컨테이너 크기 갱신
     private void UpdateParentWidth()
     {
         if (_parentRect == null) return;
-
-        int count = _tableMap.Count;
+        
+        TableManager tableManager = TableManager.Instance;
+        var count = tableManager.GetTableCount();
+        
         _parentRect.sizeDelta = new Vector2(count * TABLE_WIDTH, _parentRect.sizeDelta.y);
     }
 }

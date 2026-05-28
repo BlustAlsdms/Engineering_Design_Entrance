@@ -18,7 +18,7 @@ public class MenuPresenter : MonoBehaviour
 
     private CategoryView _targetCategory;
     private MenuView _targetMenu;
-    private int _curCategoryN = 0;
+    private int _categoryId = 0;
     
     private void Awake()
     {
@@ -32,10 +32,10 @@ public class MenuPresenter : MonoBehaviour
     private void CreateCategory()
     {
         var category = Instantiate(_categoryPrefab, _parent);
-        _curCategoryN++;
+        _categoryId++;
         
         var view = category.GetComponent<CategoryView>();
-        var newName = MakeCategoryName(_curCategoryN);
+        var newName = MakeCategoryName(_categoryId);
         
         view.Setting(newName, Color.yellow);
         view.SelectCategory(GetCategoryTarget);
