@@ -44,8 +44,6 @@ public class TableInputWindow : MonoBehaviour
             Debug.Log("이미 존재하는 테이블입니다.");
             return;
         }
-
-        Debug.Log($"{name}, {_tableName}");
         
         _tablePresenter.ModifyTable(name, _tableName);
        
