@@ -25,16 +25,19 @@ public class MemberView : MonoBehaviour
     private void Start()
     {
         _memberPriceText.text = $"({_price}원)";
+        
+        _memberButton.onLongPress += ModifyMember;
     }
 
-    public void Setting(string tableName, string memberName)
+    public void Setting(string tableName, string memberName = null)
     {
         _affiliatedTable = tableName;
-        _memberName = memberName;
 
-        _memberButton.onLongPress += ModifyMember;
-        
-        _memberNameText.text = _memberName;
+        if (memberName != null)
+        {
+            _memberName = memberName;
+            _memberNameText.text = _memberName;
+        }
     }
 
     public void Delete()

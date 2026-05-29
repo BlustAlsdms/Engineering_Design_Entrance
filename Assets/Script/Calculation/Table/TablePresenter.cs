@@ -86,7 +86,14 @@ public class TablePresenter : MonoBehaviour
         tableManager.RenameTable(oidName, tableName);
         
         var table = tableManager.GetTableView(tableName);
+        var members = tableManager.GetMembers(tableName);
+        
         table.Setting(tableName);
+        
+        foreach (var member in members)
+        {
+            member.view.Setting(tableName);
+        }
     }
     
     // 테이블 삭제

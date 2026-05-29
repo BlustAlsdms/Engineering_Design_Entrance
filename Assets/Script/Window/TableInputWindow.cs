@@ -26,6 +26,7 @@ public class TableInputWindow : MonoBehaviour
     {
         gameObject.SetActive(true);
         _tableName = name;
+        nameInput.text = $"{_tableName}";
     }
     
     private void OnClickYes()
@@ -44,6 +45,8 @@ public class TableInputWindow : MonoBehaviour
             return;
         }
 
+        Debug.Log($"{name}, {_tableName}");
+        
         _tablePresenter.ModifyTable(name, _tableName);
        
         Close();
@@ -57,8 +60,6 @@ public class TableInputWindow : MonoBehaviour
     
     private void Close()
     {
-        nameInput.text = "";
-        
         gameObject.SetActive(false);
     }
     

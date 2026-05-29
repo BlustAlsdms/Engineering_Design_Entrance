@@ -47,7 +47,7 @@ public class ModifyMemberInputWindow : MonoBehaviour
         {
             Debug.Log("이미 존재하는 멤버입니다.");
             return;
-        }
+        }   
         
         _tablePresenter.ModifyMember(_tableName, name, _oidMemberName);
        
