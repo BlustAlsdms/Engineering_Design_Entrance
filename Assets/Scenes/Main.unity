@@ -17097,7 +17097,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1901522464
 RectTransform:
   m_ObjectHideFlags: 0
@@ -17367,7 +17367,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uBA64\uBC84 \uC0AD\uC81C"
+  m_text: "\uD14C\uC774\uBE14 \uC0AD\uC81C"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 68d2fb658a689c8429a24d30d2c9b7f3, type: 2}
   m_sharedMaterial: {fileID: 5870670665201047408, guid: 68d2fb658a689c8429a24d30d2c9b7f3, type: 2}

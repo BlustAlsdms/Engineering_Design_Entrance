@@ -58,6 +58,7 @@ public class TableView : MonoBehaviour
     // 정보 세팅
     public void Setting(string tableName)
     {
+        _tableName = tableName;
         _tableNameText.text = tableName;
     }
     
