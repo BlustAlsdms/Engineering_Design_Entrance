@@ -35,13 +35,13 @@ public class TableInputWindow : MonoBehaviour
 
         if (string.IsNullOrWhiteSpace(name))
         {
-            Debug.Log("테이블 이름을 입력하세요.");
+            FloatingTextManager.Instance.ShowText("테이블 이름을 입력하세요.");
             return;
         }
         
         if (TableManager.Instance.HasTable(name))
         {
-            Debug.Log("이미 존재하는 테이블입니다.");
+            FloatingTextManager.Instance.ShowText("이미 존재하는 테이블입니다.");
             return;
         }
         

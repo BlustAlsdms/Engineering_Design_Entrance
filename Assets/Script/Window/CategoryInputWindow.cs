@@ -36,13 +36,13 @@ public class CategoryInputWindow : MonoBehaviour
         
         if (string.IsNullOrWhiteSpace(name))
         {
-            Debug.Log("카테고리를 입력하세요");
+            FloatingTextManager.Instance.ShowText("카테고리를 입력하세요");
             return;
         }
         
         if (MenuManager.Instance.HasCategory(name))
         {
-            Debug.Log("이미 존재하는 카테고리 이름입니다.");
+            FloatingTextManager.Instance.ShowText("이미 존재하는 카테고리 이름입니다.");
             return;
         }
         

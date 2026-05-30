@@ -46,19 +46,19 @@ public class MenuInputWindow : MonoBehaviour
 
         if (string.IsNullOrWhiteSpace(menuName) || string.IsNullOrWhiteSpace(menuPrice))
         {
-            Debug.Log("메뉴 이름과 가격을 입력하세요");
+            FloatingTextManager.Instance.ShowText("메뉴 이름과 가격을 입력하세요");
             return;
         }
 
         if (!int.TryParse(menuPrice, out int price))
         {
-            Debug.Log("가격은 숫자여야만 합니다.");
+            FloatingTextManager.Instance.ShowText("가격은 숫자여야만 합니다.");
             return;
         }
 
         if (MenuManager.Instance.HasMenu(_categoryName, menuName) && _creationPurpose)
         {
-            Debug.Log("이미 존재하는 메뉴 이름입니다.");
+            FloatingTextManager.Instance.ShowText("이미 존재하는 메뉴 이름입니다.");
             return;
         }
         

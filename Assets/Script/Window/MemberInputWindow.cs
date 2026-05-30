@@ -34,13 +34,15 @@ public class MemberInputWindow : MonoBehaviour
 
         if (string.IsNullOrWhiteSpace(name))
         {
-            Debug.Log("멤버 이름을 입력하세요.");
+            FloatingTextManager.Instance.ShowText("멤버 이름을 입력하세요.");
+            
+            
             return;
         }
         
         if (TableManager.Instance.HasMember(_tableName, name))
         {
-            Debug.Log("이미 존재하는 멤버입니다.");
+            FloatingTextManager.Instance.ShowText("이미 존재하는 멤버입니다.");
             return;
         }
         

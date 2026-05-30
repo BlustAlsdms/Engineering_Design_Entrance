@@ -195,7 +195,7 @@ public class TablePresenter : MonoBehaviour
         {
             if (count >= MaxMemberCount)
             {
-                Debug.Log("최대 인원입니다.");
+                FloatingTextManager.Instance.ShowText("최대 인원입니다.");
                 return;
             }
             
@@ -212,7 +212,7 @@ public class TablePresenter : MonoBehaviour
         }
         else
         {
-            Debug.LogError($"{tableName}라는 테이블은 존재하지 않습니다.");
+            FloatingTextManager.Instance.ShowText($"{tableName}라는 테이블은 존재하지 않습니다.");
         }
     }
     
@@ -229,7 +229,7 @@ public class TablePresenter : MonoBehaviour
         }
         else
         {
-            Debug.LogError($"{tableName}라는 테이블은 존재하지 않습니다.");
+            FloatingTextManager.Instance.ShowText($"{tableName}라는 테이블은 존재하지 않습니다.");
         }
     }
     

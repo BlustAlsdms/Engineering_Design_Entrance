@@ -119,7 +119,6 @@ public class MenuPresenter : MonoBehaviour
         
         if (data.Count > 0)
         {
-            Debug.Log("카테고리 내부에 메뉴가 존재합니다.");
             _deleteCategoryWindow.Setting();
             
         }
@@ -149,7 +148,7 @@ public class MenuPresenter : MonoBehaviour
 
         if (menus == null || menus.Count == 0)
         {
-            Debug.LogWarning("삭제할 메뉴가 없습니다.");
+            //FloatingTextManager.Instance.ShowText("삭제할 메뉴가 없습니다.");
         }
         else
         {
@@ -162,8 +161,8 @@ public class MenuPresenter : MonoBehaviour
                 var menuData = menuManager.GetMenu(categoryName, menu.MenuName);
 
                 if (menuData == null)
-                {
-                    Debug.LogWarning($"메뉴 데이터 없음: {menu.MenuName}");
+                { ;
+                    FloatingTextManager.Instance.ShowText($"메뉴 데이터 없음: {menu.MenuName}");
                     continue;
                 }
 
@@ -217,7 +216,7 @@ public class MenuPresenter : MonoBehaviour
 
         if (string.IsNullOrEmpty(categoryName))
         {
-            Debug.Log("카테고리 타겟이 존재하지 않습니다!");
+            FloatingTextManager.Instance.ShowText("카테고리 타겟이 존재하지 않습니다!");
             return;
         }
 
@@ -301,7 +300,7 @@ public class MenuPresenter : MonoBehaviour
         }
         else
         {
-            Debug.Log("선택된 오브젝트가 없습니다.");
+            FloatingTextManager.Instance.ShowText("선택된 오브젝트가 없습니다.");
         }
     }
     
@@ -318,7 +317,7 @@ public class MenuPresenter : MonoBehaviour
         }
         else
         {
-            Debug.Log("선택된 오브젝트가 없습니다.");
+            FloatingTextManager.Instance.ShowText("선택된 오브젝트가 없습니다.");
         }
     }
     
@@ -373,11 +372,7 @@ public class MenuPresenter : MonoBehaviour
 
         MenuManager manager = MenuManager.Instance;
 
-        manager.RenameMenu(
-            categoryName,
-            oidName,
-            menuName,
-            parsedPrice);
+        manager.RenameMenu(categoryName, oidName, menuName, parsedPrice);
 
         _targetMenu.Setting(categoryName, menuName, price);
     }
@@ -387,7 +382,7 @@ public class MenuPresenter : MonoBehaviour
     {
         if (_targetMenu == null)
         {
-            Debug.LogError("삭제 대상 메뉴가 없습니다.");
+            FloatingTextManager.Instance.ShowText("삭제 대상 메뉴가 없습니다.");
             return;
         }
 
@@ -481,11 +476,9 @@ public class MenuPresenter : MonoBehaviour
         
         if (membersN == 0)
         {
-            Debug.Log($"해당 테이블의 멤버는 존재하지 않습니다.");
+            FloatingTextManager.Instance.ShowText("해당 테이블의 멤버는 존재하지 않습니다.");
             return;
         }
-        
-        Debug.Log($"{_tableScrollSnap.CurrentTableName}, {info.CategoryAffiliation}/{info.MenuName}/{info.Price}");
         
         calculationTarget = new CalculationTarget(
             info.CategoryAffiliation,
@@ -536,7 +529,7 @@ public class MenuPresenter : MonoBehaviour
 
         if (allocateList == null || allocateList.Count == 0)
         {
-            Debug.LogError("할당된 멤버가 없습니다.");
+            FloatingTextManager.Instance.ShowText("할당된 멤버가 없습니다.");
             return;
         }
 

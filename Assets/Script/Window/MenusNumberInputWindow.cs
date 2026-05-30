@@ -34,13 +34,13 @@ public class MenusNumberInputWindow : MonoBehaviour
 
         if (!int.TryParse(name, out int n))
         {
-            Debug.Log("수량은 숫자여야 합니다.");
+            FloatingTextManager.Instance.ShowText("수량은 숫자여야 합니다.");
             return;
         }
 
         if (n <= 0)
         {
-            Debug.Log("수량은 0과 음수가 아니여야 합니다.");
+            FloatingTextManager.Instance.ShowText("수량은 0과 음수가 아니여야 합니다.");
             return;
         }
 
