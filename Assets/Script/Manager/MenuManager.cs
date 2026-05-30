@@ -127,6 +127,7 @@ public class MenuManager : Singleton<MenuManager>
         category.Menus.Add(new MenuData
         {
             MenuName = menuName,
+            Price = menuView.Price,
             View = menuView
         });
 
@@ -221,9 +222,9 @@ public class MenuManager : Singleton<MenuManager>
     }
     
     /// <summary>
-    /// 메뉴 이름 변경
+    /// 메뉴 이름 및 가격 변경
     /// </summary>
-    public bool RenameMenu(string categoryName, string oldMenuName, string newMenuName)
+    public bool RenameMenu(string categoryName, string oldMenuName, string newMenuName, float newPrice)
     {
         var category = GetCategoryData(categoryName);
 
@@ -241,14 +242,17 @@ public class MenuManager : Singleton<MenuManager>
             return false;
         }
 
-        // 같은 이름의 메뉴가 이미 존재하는지 확인
-        if (GetMenuData(category, newMenuName) != null)
+        // 이름이 바뀌는 경우만 중복 검사
+        if (oldMenuName != newMenuName &&
+            GetMenuData(category, newMenuName) != null)
         {
             Debug.LogWarning($"이미 존재하는 메뉴 이름 : {newMenuName}");
             return false;
         }
 
         menu.MenuName = newMenuName;
+        menu.Price = newPrice;
+
         return true;
     }
 
@@ -350,7 +354,7 @@ public class CategoryData
 public class MenuData
 {
     public string MenuName;
-    public int Price;
+    public float Price;
     public MenuView View;
 }
 

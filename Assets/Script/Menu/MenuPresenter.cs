@@ -360,7 +360,7 @@ public class MenuPresenter : MonoBehaviour
         }
 
         MenuManager manager = MenuManager.Instance;
-        manager.RenameMenu(categoryName, oidName ,menuName);
+        manager.RenameMenu(categoryName, oidName ,menuName, );
         
         _targetMenu.Setting(categoryName, menuName, price);
     }

@@ -99,6 +99,14 @@ public class AssignedMenuManager : Singleton<AssignedMenuManager>
 
         return keys;
     }
+    
+    /// <summary>
+    /// 전체 메뉴 목록 반환
+    /// </summary>
+    public List<AssignedMenuData> GetAssignedMenus()
+    {
+        return _assignedMenus;
+    }
 
     #region ===================== MEMBER =====================
 

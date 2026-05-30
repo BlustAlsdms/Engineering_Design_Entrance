@@ -1,5 +1,6 @@
 ﻿using System;
 using UnityEngine;
+using UnityEngine.UI;
 using System.Collections.Generic;
 
 public class TablePresenter : MonoBehaviour
@@ -17,6 +18,10 @@ public class TablePresenter : MonoBehaviour
     [SerializeField] private MemberInputWindow memberInputWindow;
     [SerializeField] private TableInputWindow tableInputWindow;
     [SerializeField] private ModifyMemberInputWindow modifyMemberInputWindow;
+    [SerializeField] private OrderHistoryWindow _orderHistoryWindow;
+    
+    [Header("UI")]
+    [SerializeField] private Button _orderDetailViewButton;
 
     [Header("디버깅")] 
     [SerializeField] private TableView _view;
@@ -31,6 +36,10 @@ public class TablePresenter : MonoBehaviour
     private void Awake()
     {
         _parentRect = _parent as RectTransform;
+
+        _orderDetailViewButton.onClick.AddListener(_orderHistoryWindow.Setting);
+
+        _orderHistoryWindow.SetDeleteCallback(DeleteAssignedMenu);
     }
     
     private void Start()
@@ -301,6 +310,27 @@ public class TablePresenter : MonoBehaviour
             table.UpdateCount(table.CurMemberCount - 1);
             table.UpdateMemberPositions(members);   
         }
+    }
+
+    // 데이터 삭제로 인한 테이블과 멤버 업데이트
+    private void DeleteAssignedMenu(string menuKey)
+    {
+        AssignedMenuManager assignedMenuManager = AssignedMenuManager.Instance;
+
+        var tableName = assignedMenuManager.GetTableName(menuKey);
+        var talbe = TableManager.Instance.GetTableView(tableName);
+        var members = assignedMenuManager.GetMembers(menuKey);
+
+        var price = assignedMenuManager.GetTotalPrice(menuKey);
+        talbe.PriceTextUpdata(price, false);
+        
+        foreach (var member in members)
+        {
+            var memberPrice = assignedMenuManager.GetMemberPrice(menuKey, member.Member.memberName);
+            member.Member.view.PriceUpdate(memberPrice, false);
+        }
+        
+        assignedMenuManager.DeleteAssignedMenu(menuKey);
     }
     
     // 테이블 컨테이너 크기 갱신   
