@@ -15,15 +15,16 @@ public class AssignedMenuManager : Singleton<AssignedMenuManager>
     /// <summary>
     /// 메뉴 생성
     /// </summary>
-    public string CreateAssignedMenu(string menuName, string tableName)
+    public string CreateAssignedMenu(string menuName, string tableName, int quantity)
     {
         string uniqueKey = GenerateUniqueMenuKey(menuName);
 
         _assignedMenus.Add(new AssignedMenuData
         {
             OriginalMenuName = menuName,
-            TableName =  tableName,
-            UniqueMenuKey = uniqueKey
+            TableName = tableName,
+            UniqueMenuKey = uniqueKey,
+            Quantity = Mathf.Max(1, quantity)
         });
 
         return uniqueKey;
@@ -221,6 +222,51 @@ public class AssignedMenuManager : Singleton<AssignedMenuManager>
     }
     
     #endregion
+
+    #region ===================== QUANTITY =====================
+
+    
+    /// <summary>
+    /// 메뉴 수량 반환
+    /// </summary>
+    public int GetMenuQuantity(string uniqueMenuKey)
+    {
+        var menu = GetAssignedMenu(uniqueMenuKey);
+
+        if (menu == null)
+        {
+            Debug.LogWarning($"메뉴 없음 : {uniqueMenuKey}");
+            return 0;
+        }
+
+        return menu.Quantity;
+    }
+    
+    /// <summary>
+    /// 메뉴 수량 수정
+    /// </summary>
+    public bool UpdateMenuQuantity(string uniqueMenuKey, int newQuantity)
+    {
+        var menu = GetAssignedMenu(uniqueMenuKey);
+
+        if (menu == null)
+        {
+            Debug.LogWarning($"메뉴 없음 : {uniqueMenuKey}");
+            return false;
+        }
+
+        if (newQuantity < 1)
+        {
+            Debug.LogWarning($"수량은 1 이상이어야 함 : {newQuantity}");
+            return false;
+        }
+
+        menu.Quantity = newQuantity;
+
+        return true;
+    }
+    
+    #endregion
     
     #region ===================== TOTAL =====================
 
@@ -300,6 +346,9 @@ public class AssignedMenuData
 
     // 내부 고유 키
     public string UniqueMenuKey;
+
+    // 메뉴 수량
+    public int Quantity = 1;
 
     // 총 금액
     public float TotalPrice;

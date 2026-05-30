@@ -520,7 +520,7 @@ public class MenuPresenter : MonoBehaviour
         AssignedMenuManager manager = AssignedMenuManager.Instance;
 
         // 메뉴 키 생성
-        string menuKey = manager.CreateAssignedMenu(calculationTarget.targetMenu, calculationTarget.targetTable);
+        string menuKey = manager.CreateAssignedMenu(calculationTarget.targetMenu, calculationTarget.targetTable, calculationTarget.targetNumber);
         curMenuKey = menuKey;
 
         float totalPrice = calculationTarget.targetPrice;
