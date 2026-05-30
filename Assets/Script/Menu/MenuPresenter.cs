@@ -190,7 +190,13 @@ public class MenuPresenter : MonoBehaviour
                     }
                     
                     var tableView = tableManager.GetTableView(table);
-                    tableView.PriceTextUpdata(price, false);
+        
+                    if (tableView != null)
+                    {
+                        var priceResult =  assignedMenuManager.GetTableTotalPrice(tableView.TableName);
+                        tableView.PriceTextUpdata(priceResult);          
+                    }
+
                     
                     assignedMenuManager.DeleteAssignedMenu(menuKey);
                 }
@@ -442,7 +448,13 @@ public class MenuPresenter : MonoBehaviour
         }
         
         var tableView = tableManager.GetTableView(table);
-        tableView.PriceTextUpdata(price, false);
+        
+        if (tableView != null)
+        {
+            var priceResult =  assignedMenuManager.GetTableTotalPrice(tableView.TableName);
+            tableView.PriceTextUpdata(priceResult);            
+        }
+
         
         menuManager.DeleteMenu(categoryName,menuName);
         _targetMenu = null;
@@ -583,8 +595,12 @@ public class MenuPresenter : MonoBehaviour
         AssignedMenuManager assignedMenuManager = AssignedMenuManager.Instance;
 
         var table = tableManager.GetTableData(calculationTarget.targetTable).view;
-
-        table.PriceTextUpdata(calculationTarget.targetPrice, true);
+        
+        if (table != null)
+        {
+            var priceResult =  assignedMenuManager.GetTableTotalPrice(table.TableName);
+            table.PriceTextUpdata(priceResult);          
+        }
 
         foreach (var memberName in allocateList)
         {
