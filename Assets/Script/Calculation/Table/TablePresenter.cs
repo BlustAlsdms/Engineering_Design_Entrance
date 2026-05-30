@@ -19,9 +19,11 @@ public class TablePresenter : MonoBehaviour
     [SerializeField] private TableInputWindow tableInputWindow;
     [SerializeField] private ModifyMemberInputWindow modifyMemberInputWindow;
     [SerializeField] private OrderHistoryWindow _orderHistoryWindow;
+    [SerializeField] private CalculationResultsWindow _calculationResultsWindow;
     
     [Header("UI")]
     [SerializeField] private Button _orderDetailViewButton;
+    [SerializeField] private Button _calculationResultButton;
 
     [Header("디버깅")] 
     [SerializeField] private TableView _view;
@@ -38,6 +40,7 @@ public class TablePresenter : MonoBehaviour
         _parentRect = _parent as RectTransform;
 
         _orderDetailViewButton.onClick.AddListener(_orderHistoryWindow.Setting);
+        _calculationResultButton.onClick.AddListener(_calculationResultsWindow.Setting);
 
         _orderHistoryWindow.SetDeleteCallback(DeleteAssignedMenu);
     }
