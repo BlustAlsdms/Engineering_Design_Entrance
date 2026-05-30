@@ -22,6 +22,7 @@ public class TableView : MonoBehaviour
     [SerializeField] private float memberRadius = 150f;          // 멤버 배치의 기준 반지름
 
     private int _curMemberCount = 0;
+    private float _price = 0;
     
     private Action<string> _onClickAddTable;
     private Action<string> _onClickAddMember;
@@ -60,6 +61,21 @@ public class TableView : MonoBehaviour
     {
         _tableName = tableName;
         _tableNameText.text = tableName;
+    }
+    
+    // 가격 텍스트 업데이트
+    public void PriceTextUpdata(float price, bool isPlus)
+    {
+        if (isPlus)
+        {
+            _price += price;
+        }
+        else
+        {
+            _price = (_price > price) ? _price - price : 0;
+        }
+        
+        _tablePriceText.text = $"{_price}원";
     }
     
     // 테이블 활성화 여부

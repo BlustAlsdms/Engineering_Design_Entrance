@@ -4,6 +4,8 @@ using System.Collections.Generic;
 
 public class TablePresenter : MonoBehaviour
 {
+    [SerializeField] private MenuPresenter _menuPresenter;
+    [SerializeField] private TableScrollSnap _tableScrollSnap;
     [SerializeField] private Transform _parent;
     
     [Header("프리팹")]
@@ -51,6 +53,8 @@ public class TablePresenter : MonoBehaviour
         
             UpdateParentWidth();
         }
+        
+        _tableScrollSnap.UpdateCurrentTable(0);
     }
 
     // 테이블 생성
@@ -100,7 +104,60 @@ public class TablePresenter : MonoBehaviour
     public void DeleteTable(string tableName)
     {
         TableManager tableManager = TableManager.Instance;
+        
         var table = tableManager.GetTableView(tableName);
+        
+        var members = tableManager.GetMembers(tableName);
+        
+        AssignedMenuManager assignedMenuManager = AssignedMenuManager.Instance;
+        
+        foreach (var member in members)
+        {
+            var view = member.view;
+            var keys = view.AssignedKeys;
+
+            foreach (var key in keys)
+            {
+                var totalPrice = assignedMenuManager.GetTotalPrice(key);
+                
+                assignedMenuManager.RemoveMember(key, member.memberName);
+                
+                var allocateList = assignedMenuManager.GetMembers(key);
+
+                if (allocateList == null)
+                {
+                    table.PriceTextUpdata(totalPrice, false);
+                    break;
+                }
+                
+                // ✅ 100원 단위 내림
+                float baseUnit = 100f;
+                var memberCount = allocateList.Count;
+                
+                float rawBase = totalPrice / memberCount;
+                float basePrice = Mathf.Floor(rawBase / baseUnit) * baseUnit;
+                float distributedTotal = basePrice * memberCount;
+                float remainder = totalPrice - distributedTotal;
+
+                for (int i = 0; i < allocateList.Count; i++)
+                {
+                    string memberName = allocateList[i].Member.memberName;
+                    
+                    float finalPrice = basePrice;
+                    
+                    // 첫 번째 멤버가 나머지 부담
+                    if (i == 0)
+                    {
+                        finalPrice += remainder;
+                    }
+
+                    view.PriceUpdate(allocateList[i].AssignedPrice, false);
+                    view.PriceUpdate(finalPrice, true);
+                    
+                    assignedMenuManager.UpdateMemberPrice(key, memberName, finalPrice);
+                }
+            }
+        }
         
         tableManager.ClearTable(tableName);
         tableManager.DeleteTable(tableName);
@@ -185,9 +242,56 @@ public class TablePresenter : MonoBehaviour
     public void DeleteMember(string tableName, string memberName)
     {
         TableManager tableManager = TableManager.Instance;
+        AssignedMenuManager assignedMenuManager = AssignedMenuManager.Instance;
+        
         var table =  tableManager.GetTableView(tableName);
         var members =  tableManager.GetMembers(tableName);
-        var member =  tableManager.GetMemberView(tableName,  memberName);
+        var member = tableManager.GetMemberView(tableName,  memberName);
+        
+        var keys = member.AssignedKeys;
+
+        foreach (var key in keys)
+        {
+            var totalPrice = assignedMenuManager.GetTotalPrice(key);
+                
+            assignedMenuManager.RemoveMember(key, memberName);
+                
+            var allocateList = assignedMenuManager.GetMembers(key);
+
+            if (allocateList == null)
+            {
+                table.PriceTextUpdata(totalPrice, false);
+                break;
+            }
+            
+            // ✅ 100원 단위 내림
+            float baseUnit = 100f;
+            var memberCount = allocateList.Count;
+                
+            float rawBase = totalPrice / memberCount;
+            float basePrice = Mathf.Floor(rawBase / baseUnit) * baseUnit;
+            float distributedTotal = basePrice * memberCount;
+            float remainder = totalPrice - distributedTotal;
+
+            for (int i = 0; i < allocateList.Count; i++)
+            {
+                MemberView memberView = allocateList[i].Member.view;
+                string name = allocateList[i].Member.memberName;
+                    
+                float finalPrice = basePrice;
+                    
+                // 첫 번째 멤버가 나머지 부담
+                if (i == 0)
+                {
+                    finalPrice += remainder;
+                }
+
+                memberView.PriceUpdate(allocateList[i].AssignedPrice, false);
+                memberView.PriceUpdate(finalPrice, true);
+                        
+                assignedMenuManager.UpdateMemberPrice(key, name, finalPrice);
+            }
+        }
         
         tableManager.DeleteMember(tableName, memberName);
         member.Delete();

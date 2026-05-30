@@ -4,7 +4,9 @@ using System.Collections.Generic;
 
 public class MenuPresenter : MonoBehaviour
 {
+    [SerializeField] private TablePresenter _tablePresenter;
     [SerializeField] private MenuCommandView _menuCommandView;
+    [SerializeField] private TableScrollSnap _tableScrollSnap;
     [SerializeField] private Transform _parent;
     
     [Header("프리팹")] 
@@ -15,6 +17,17 @@ public class MenuPresenter : MonoBehaviour
     [SerializeField] private MenuInputWindow _menuInputWindow;
     [SerializeField] private CategoryInputWindow _categoryInputWindow;
     [SerializeField] private DeleteCategoryWindow _deleteCategoryWindow;
+    [SerializeField] private MenusNumberInputWindow _menusNumberInputWindow;
+    [SerializeField] private MenuDeleteWindow _menuDeleteWindow;
+    
+    [Header("View")]
+    [SerializeField] private CalculationView calculationView;
+
+    [Header("디버깅")] 
+    private string curMenuKey;
+    [SerializeField] private CalculationTarget calculationTarget;
+    [SerializeField] private List<string> allocateList = new List<string>();
+    private bool calculationMod = false;
 
     private CategoryView _targetCategory;
     private MenuView _targetMenu;
@@ -26,6 +39,8 @@ public class MenuPresenter : MonoBehaviour
         _menuCommandView.AddMenuCallback(AddMenu);
         _menuCommandView.ModifyCallback(Modify);
         _menuCommandView.DeleteCallback(Delete);
+        calculationView.OnClickCheckCallback(Calculate);
+        calculationView.OnClickCancelCallback(OffCalculationMode);
     }
 
     // 카테고리 생성
@@ -117,14 +132,76 @@ public class MenuPresenter : MonoBehaviour
     // 카테고리 삭제 이행
     public void DeleteCategoryTransition()
     {
-        MenuManager manager = MenuManager.Instance;
+        AssignedMenuManager assignedMenuManager = AssignedMenuManager.Instance;
+        MenuManager menuManager = MenuManager.Instance;
+
         var view = _targetCategory;
-        _targetCategory = null;
-        
-        manager.ClearCategory(view.Name);
-        manager.DeleteCategory(view.Name);
+
+        if (view == null)
+        {
+            Debug.LogError("카테고리가 null입니다.");
+            return;
+        }
+
+        string categoryName = view.Name;
+
+        var menus = menuManager.GetMenus(categoryName);
+
+        if (menus == null || menus.Count == 0)
+        {
+            Debug.LogWarning("삭제할 메뉴가 없습니다.");
+        }
+        else
+        {
+            TableManager tableManager = TableManager.Instance;
+            
+            foreach (var menu in menus)
+            {
+                if (menu == null) continue;
+                var menuKeys = assignedMenuManager.GetMenuKeys(menu.MenuName);
+                var menuData = menuManager.GetMenu(categoryName, menu.MenuName);
+
+                if (menuData == null)
+                {
+                    Debug.LogWarning($"메뉴 데이터 없음: {menu.MenuName}");
+                    continue;
+                }
+
+                string table = "";
+                float price = menuData.Price;
+
+                foreach (var menuKey in menuKeys)
+                {
+                    var members = assignedMenuManager.GetMembers(menuKey);
+
+                    if (members != null)
+                    {
+                        if (table == "")
+                            table = assignedMenuManager.GetTableName(menuKey);
+                        
+                        foreach (var member in members)
+                        {
+                            if (member?.Member?.view != null)
+                            {
+                                var memberPrice = assignedMenuManager.GetMemberPrice(menuKey, member.Member.memberName);
+                                member.Member.view.PriceUpdate(memberPrice, false); 
+                            }
+                        }
+                    }
+                    
+                    var tableView = tableManager.GetTableView(table);
+                    tableView.PriceTextUpdata(price, false);
+                    
+                    assignedMenuManager.DeleteAssignedMenu(menuKey);
+                }
+            }
+        }
+
+        menuManager.ClearCategory(categoryName);
+        menuManager.DeleteCategory(categoryName);
 
         view.Destroy();
+        _targetCategory = null;
     }
     
     // 메뉴 추가
@@ -175,6 +252,7 @@ public class MenuPresenter : MonoBehaviour
 
         view.Setting(categoryName, menuName, price);
         view.SelectMenu(GetMenuTarget);
+        view.SendMenu(EnterMenuNumber);
 
         view.ColorDetermination(category.OriginalColor);
 
@@ -295,18 +373,34 @@ public class MenuPresenter : MonoBehaviour
             Debug.LogError("삭제 대상 메뉴가 없습니다.");
             return;
         }
-        
-        // 테이블에 존재한 메뉴인지 검토하기 (추우 테이블 만들 떄 같이 만들기)
-        
-        DeleteMenuTransition(info.CategoryAffiliation, info.MenuName);
+
+        AssignedMenuManager manager = AssignedMenuManager.Instance;
+
+        var keys = manager.GetMenuKeys(_targetMenu.MenuName);
+            
+        if (keys.Count == 0)
+        {
+            DeleteMenuTransition(info.CategoryAffiliation, info.MenuName);
+        }
+        else
+        {
+            CheckDeleteMenu(info.CategoryAffiliation, info.MenuName);
+        }
+    }
+
+    // 메뉴 삭제 이행 여부
+    private void CheckDeleteMenu(string categoryName, string menuName)
+    {
+        _menuDeleteWindow.Setting(categoryName, menuName);
     }
     
     // 메뉴 삭제 이행
-    private void DeleteMenuTransition(string categoryName, string menuName)
+    public void DeleteMenuTransition(string categoryName, string menuName)
     {
-        MenuManager manager = MenuManager.Instance;
+        MenuManager menuManager = MenuManager.Instance;
+        AssignedMenuManager assignedMenuManager = AssignedMenuManager.Instance;
         
-        var view = manager.GetMenu(categoryName, menuName);
+        var view = menuManager.GetMenu(categoryName, menuName);
         
         if (view == null)
         {
@@ -314,12 +408,230 @@ public class MenuPresenter : MonoBehaviour
             return;
         }
         
-        manager.DeleteMenu(categoryName,menuName);
+        TableManager tableManager = TableManager.Instance;
+        
+        var menuKeys = assignedMenuManager.GetMenuKeys(menuName);
+        var price = menuManager.GetMenu(categoryName, menuName).Price;
+        string table = "";
+        
+        foreach (var menuKey in menuKeys)
+        {
+            var members = assignedMenuManager.GetMembers(menuKey);
+
+            if (table == "")
+                table = assignedMenuManager.GetTableName(menuKey);
+
+            foreach (var member in members)
+            {
+                var memberPrice = assignedMenuManager.GetMemberPrice(menuKey, member.Member.memberName);
+                member.Member.view.PriceUpdate(memberPrice, false);
+            }
+            
+            assignedMenuManager.DeleteAssignedMenu(menuKey);
+        }
+        
+        var tableView = tableManager.GetTableView(table);
+        tableView.PriceTextUpdata(price, false);
+        
+        menuManager.DeleteMenu(categoryName,menuName);
         _targetMenu = null;
         view.Destroy();
         
-        var category = manager.GetCategoryView(categoryName);
-        var menuN = manager.GetMenuCount(categoryName);
+        var category = menuManager.GetCategoryView(categoryName);
+        var menuN = menuManager.GetMenuCount(categoryName);
         category.ContainerSizeUpdate(menuN);
+    }
+    
+    // 메뉴 수량 입력
+    private void EnterMenuNumber(MenuView info)
+    {
+        _menusNumberInputWindow.Setting(info);
+    }
+    
+    // 계산 모드
+    public void OnCalculationMode(MenuView info, int n)
+    {
+        TableManager manager = TableManager.Instance;
+        var membersN = manager.GetMemberCount(_tableScrollSnap.CurrentTableName);
+
+        calculationMod = true;
+        
+        if (membersN == 0)
+        {
+            Debug.Log($"해당 테이블의 멤버는 존재하지 않습니다.");
+            return;
+        }
+        
+        Debug.Log($"{_tableScrollSnap.CurrentTableName}, {info.CategoryAffiliation}/{info.MenuName}/{info.Price}");
+        
+        calculationTarget = new CalculationTarget(
+            info.CategoryAffiliation,
+            info.MenuName,
+            info.Price * n,
+            n,
+            _tableScrollSnap.CurrentTableName
+        );
+        
+        calculationView.OnButton(true);
+        calculationView.OnCover(true);
+        calculationView.SettingTable($"{_tableScrollSnap.CurrentTableName} x({n})");
+        calculationView.SettingCategory(info.CategoryAffiliation, info.MenuName, info.Price * n);
+        _tableScrollSnap.SetLockScroll(true);
+        
+        var members = manager.GetMembers(_tableScrollSnap.CurrentTableName);
+        
+        foreach (var member in members)
+        {
+            member.view.SetAllocationCallback(OnAllocation);
+            member.view.OnLock(true);
+        }
+    }
+
+    // 멤버 할당
+    private void OnAllocation(string tableName, string memberName)
+    {
+        if(!calculationMod) return;
+        
+        if (allocateList.Contains(memberName))
+        {
+            allocateList.Remove(memberName);
+        }
+        else
+        {
+            allocateList.Add(memberName);
+        }
+    }
+    
+    // 계산하기
+    private void Calculate()
+    {
+        if (calculationTarget == null)
+        {
+            Debug.LogError("CalculationTarget이 없습니다.");
+            return;
+        }
+
+        if (allocateList == null || allocateList.Count == 0)
+        {
+            Debug.LogError("할당된 멤버가 없습니다.");
+            return;
+        }
+
+        AssignedMenuManager manager = AssignedMenuManager.Instance;
+
+        // 메뉴 키 생성
+        string menuKey = manager.CreateAssignedMenu(calculationTarget.targetMenu, calculationTarget.targetTable);
+        curMenuKey = menuKey;
+
+        float totalPrice = calculationTarget.targetPrice;
+        int memberCount = allocateList.Count;
+
+        if (memberCount == 0)
+            return;
+
+        // ✅ 100원 단위 내림
+        float baseUnit = 100f;
+        float rawBase = totalPrice / memberCount;
+        float basePrice = Mathf.Floor(rawBase / baseUnit) * baseUnit;
+        float distributedTotal = basePrice * memberCount;
+        float remainder = totalPrice - distributedTotal;
+
+        // 멤버 할당
+        for (int i = 0; i < allocateList.Count; i++)
+        {
+            string memberName = allocateList[i];
+
+            float finalPrice = basePrice;
+
+            // 첫 번째 멤버가 나머지 부담
+            if (i == 0)
+            {
+                finalPrice += remainder;
+            }
+
+            var members = TableManager.Instance.GetMembers(calculationTarget.targetTable);
+            MemberData member = members.Find(m => m.memberName == memberName);
+
+            if (member == null)
+            {
+                Debug.LogWarning($"멤버를 찾을 수 없음: {memberName}");
+                continue;
+            }
+            
+            manager.AddMember(menuKey, member, finalPrice);
+        }
+
+        ReturnUICalculationResults();
+        OffCalculationMode();
+    }
+    
+    // 계산 결과 UI에 반환
+    private void ReturnUICalculationResults()
+    {
+        TableManager tableManager = TableManager.Instance;
+        AssignedMenuManager assignedMenuManager = AssignedMenuManager.Instance;
+
+        var table = tableManager.GetTableData(calculationTarget.targetTable).view;
+
+        table.PriceTextUpdata(calculationTarget.targetPrice, true);
+
+        foreach (var memberName in allocateList)
+        {
+            var member = tableManager.GetMemberView(calculationTarget.targetTable, memberName);
+            var price = assignedMenuManager.GetMemberPrice(curMenuKey, memberName);
+
+            member.PriceUpdate(price, true);
+            member.UpdateAssignedKey(curMenuKey,true);
+        }
+    }
+    
+    // 계산 모드 종료
+    private void OffCalculationMode()
+    {
+        calculationMod = false;
+        calculationView.OnButton(false);
+        calculationView.OnCover(false);
+        calculationView.OnDate(false);
+        
+        _tableScrollSnap.SetLockScroll(false);
+        curMenuKey = null;
+        allocateList.Clear();
+        
+        var members = TableManager.Instance.GetMembers(_tableScrollSnap.CurrentTableName);
+        
+        foreach (var member in members)
+        {
+            member.view.OnLock(false);
+            member.view.RestoreColor();
+        }
+    }
+}
+
+[Serializable]
+public class CalculationTarget
+{
+    public string targetCategory;
+    public string targetMenu;
+    public float targetPrice;
+    public int targetNumber;
+    
+    public string targetTable;
+    
+    public CalculationTarget(string category, string menu, float price, int number,  string table)
+    {
+        targetCategory = category;
+        targetMenu = menu;
+        targetPrice = price;
+        targetNumber = number;
+        targetTable = table;
+    }
+
+    public void Clear()
+    {
+        targetCategory = null;
+        targetMenu = null;
+        targetPrice = 0;
+        targetNumber = 0;
+        targetTable = null;
     }
 }

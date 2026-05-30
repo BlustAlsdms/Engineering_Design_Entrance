@@ -350,6 +350,7 @@ public class CategoryData
 public class MenuData
 {
     public string MenuName;
+    public int Price;
     public MenuView View;
 }
 

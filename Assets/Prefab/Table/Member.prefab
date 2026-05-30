@@ -231,6 +231,7 @@ MonoBehaviour:
   _memberButton: {fileID: 3244815171074998889}
   _memberNameText: {fileID: 8360955537135725539}
   _memberPriceText: {fileID: 8259549526736265437}
+  _backgroundImage: {fileID: 2725767300239087328}
 --- !u!114 &3244815171074998889
 MonoBehaviour:
   m_ObjectHideFlags: 0

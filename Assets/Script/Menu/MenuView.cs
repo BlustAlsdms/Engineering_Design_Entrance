@@ -19,6 +19,7 @@ public class MenuView : MonoBehaviour
     private float price;
     
     private Action<MenuView> _onClickSelectMenu;
+    private Action<MenuView> _onClickSendMenu;
     
     public string CategoryAffiliation => categoryAffiliation;
     public string MenuName => menuName;
@@ -26,6 +27,7 @@ public class MenuView : MonoBehaviour
     
     // 콜백 전달
     public void SelectMenu(Action<MenuView> callback) =>  _onClickSelectMenu = callback;
+    public void SendMenu(Action<MenuView> callback) =>  _onClickSendMenu = callback;
     
     private void Awake()
     {
@@ -39,6 +41,7 @@ public class MenuView : MonoBehaviour
     public void Start()
     {
         _button.onClick += SelectMenu;
+        _button.onLongPress += SendMenu;
     }
 
     public void Setting(string affiliation , string menuName, string price = "0")
@@ -50,11 +53,17 @@ public class MenuView : MonoBehaviour
         _text.text = $"{menuName} : {price}원";
     }
     
-    // 카테고리 선택 (자신)
+    // 메뉴 선택 (자신)
     private void SelectMenu()
     {
         _onClickSelectMenu?.Invoke(this);
     }
+    
+    // 메뉴 전송 (자신)
+    private void SendMenu()
+    {
+        _onClickSendMenu?.Invoke(this);  
+    } 
     
     // 메뉴 색 결정
     public void ColorDetermination(Color color)
