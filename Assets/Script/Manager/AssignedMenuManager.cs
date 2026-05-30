@@ -309,6 +309,39 @@ public class AssignedMenuManager : Singleton<AssignedMenuManager>
         menu.TotalPrice = total;
     }
 
+    /// <summary>
+    /// 모든 메뉴의 총 금액 합계 반환
+    /// </summary>
+    public float GetGrandTotalPrice()
+    {
+        float total = 0f;
+
+        foreach (var menu in _assignedMenus)
+        {
+            total += menu.TotalPrice;
+        }
+
+        return total;
+    }
+    
+    /// <summary>
+    /// 특정 테이블에 속한 메뉴들의 총 금액 합계 반환
+    /// </summary>
+    public float GetTableTotalPrice(string tableName)
+    {
+        float total = 0f;
+
+        foreach (var menu in _assignedMenus)
+        {
+            if (menu.TableName == tableName)
+            {
+                total += menu.TotalPrice;
+            }
+        }
+
+        return total;
+    }
+    
     #endregion
 
     #region ===================== HELPER =====================

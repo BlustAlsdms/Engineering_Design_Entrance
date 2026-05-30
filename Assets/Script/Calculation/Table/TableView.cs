@@ -64,17 +64,9 @@ public class TableView : MonoBehaviour
     }
     
     // 가격 텍스트 업데이트
-    public void PriceTextUpdata(float price, bool isPlus)
+    public void PriceTextUpdata(float price)
     {
-        if (isPlus)
-        {
-            _price += price;
-        }
-        else
-        {
-            _price = (_price > price) ? _price - price : 0;
-        }
-        
+        _price = price;
         _tablePriceText.text = $"{_price}원";
     }
     

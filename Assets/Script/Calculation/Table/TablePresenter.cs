@@ -136,11 +136,7 @@ public class TablePresenter : MonoBehaviour
                 
                 var allocateList = assignedMenuManager.GetMembers(key);
 
-                if (allocateList == null)
-                {
-                    table.PriceTextUpdata(totalPrice, false);
-                    break;
-                }
+                if (allocateList == null) break;
                 
                 // ✅ 100원 단위 내림
                 float baseUnit = 100f;
@@ -167,6 +163,9 @@ public class TablePresenter : MonoBehaviour
                     view.PriceUpdate(finalPrice, true);
                     
                     assignedMenuManager.UpdateMemberPrice(key, memberName, finalPrice);
+                    
+                    var priceResult =  assignedMenuManager.GetTableTotalPrice(table.TableName);
+                    table.PriceTextUpdata(priceResult);
                 }
             }
         }
@@ -270,11 +269,7 @@ public class TablePresenter : MonoBehaviour
                 
             var allocateList = assignedMenuManager.GetMembers(key);
 
-            if (allocateList == null)
-            {
-                table.PriceTextUpdata(totalPrice, false);
-                break;
-            }
+            if (allocateList == null) break;
             
             // ✅ 100원 단위 내림
             float baseUnit = 100f;
@@ -302,6 +297,9 @@ public class TablePresenter : MonoBehaviour
                 memberView.PriceUpdate(finalPrice, true);
                         
                 assignedMenuManager.UpdateMemberPrice(key, name, finalPrice);
+                
+                var priceResult =  assignedMenuManager.GetTableTotalPrice(table.TableName);
+                table.PriceTextUpdata(priceResult);
             }
         }
         
@@ -321,11 +319,8 @@ public class TablePresenter : MonoBehaviour
         AssignedMenuManager assignedMenuManager = AssignedMenuManager.Instance;
 
         var tableName = assignedMenuManager.GetTableName(menuKey);
-        var talbe = TableManager.Instance.GetTableView(tableName);
+        var table = TableManager.Instance.GetTableView(tableName);
         var members = assignedMenuManager.GetMembers(menuKey);
-
-        var price = assignedMenuManager.GetTotalPrice(menuKey);
-        talbe.PriceTextUpdata(price, false);
         
         foreach (var member in members)
         {
@@ -334,6 +329,9 @@ public class TablePresenter : MonoBehaviour
         }
         
         assignedMenuManager.DeleteAssignedMenu(menuKey);
+        
+        var priceResult =  assignedMenuManager.GetTableTotalPrice(table.TableName);
+        table.PriceTextUpdata(priceResult);
     }
     
     // 테이블 컨테이너 크기 갱신   
