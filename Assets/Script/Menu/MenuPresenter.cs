@@ -359,9 +359,20 @@ public class MenuPresenter : MonoBehaviour
             return;
         }
 
+        if (!int.TryParse(price, out int parsedPrice))
+        {
+            Debug.LogError($"가격 변환 실패 : {price}");
+            return;
+        }
+
         MenuManager manager = MenuManager.Instance;
-        manager.RenameMenu(categoryName, oidName ,menuName, );
-        
+
+        manager.RenameMenu(
+            categoryName,
+            oidName,
+            menuName,
+            parsedPrice);
+
         _targetMenu.Setting(categoryName, menuName, price);
     }
     
