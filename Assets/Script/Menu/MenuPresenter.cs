@@ -373,10 +373,67 @@ public class MenuPresenter : MonoBehaviour
         }
 
         MenuManager manager = MenuManager.Instance;
-
+        AssignedMenuManager assignedMenuManager = AssignedMenuManager.Instance;
+        TableManager tableManager = TableManager.Instance;
+        
+        // 메뉴 정보 수정
         manager.RenameMenu(categoryName, oidName, menuName, parsedPrice);
-
         _targetMenu.Setting(categoryName, menuName, price);
+        
+        // 멤버들 갱신
+        foreach (var menuKey in assignedMenuManager.GetMenuKeys(_targetMenu.MenuName))
+        {
+            var assignedInfos = assignedMenuManager.GetMembers(menuKey);
+            
+            assignedMenuManager.SetTotalPrice(menuKey, parsedPrice);
+
+            if (assignedInfos == null || assignedInfos.Count == 0)
+                continue;
+
+            float totalPrice = parsedPrice;
+            int memberCount = assignedInfos.Count;
+
+            // 100원 단위 내림
+            float baseUnit = 100f;
+            float rawBase = totalPrice / memberCount;
+            float basePrice = Mathf.Floor(rawBase / baseUnit) * baseUnit;
+            float distributedTotal = basePrice * memberCount;
+            float remainder = totalPrice - distributedTotal;
+
+            for (int i = 0; i < assignedInfos.Count; i++)
+            {
+                float finalPrice = basePrice;
+
+                if (i == 0)
+                {
+                    finalPrice += remainder;
+                }
+
+                float oldPrice = assignedInfos[i].AssignedPrice;
+                float newPrice = finalPrice;
+
+                // 기존 가격 제거
+                assignedInfos[i].Member.view.PriceUpdate(oldPrice, false);
+
+                // 데이터 갱신
+                assignedInfos[i].AssignedPrice = newPrice;
+
+                // 새 가격 추가
+                assignedInfos[i].Member.view.PriceUpdate(newPrice, true);
+            }
+        }
+        
+        // 테이블 UI들 갱신
+        foreach (var tableName in _targetMenu.AllocatedTables)
+        {
+            var tableView = tableManager.GetTableView(tableName);
+                            
+            if (tableView != null)
+            {
+                var priceResult =  assignedMenuManager.GetTableTotalPrice(tableView.TableName);
+                tableView.PriceTextUpdata(priceResult);          
+            }
+        }
     }
     
     // 메뉴 삭제
@@ -525,6 +582,14 @@ public class MenuPresenter : MonoBehaviour
     // 계산하기
     private void Calculate()
     {
+        /*Debug.Log("=== Calculate Start ===");
+
+        Debug.Log($"calculationTarget : {(calculationTarget == null ? "NULL" : "OK")}");
+        Debug.Log($"AssignedMenuManager : {(AssignedMenuManager.Instance == null ? "NULL" : "OK")}");
+        Debug.Log($"MenuManager : {(MenuManager.Instance == null ? "NULL" : "OK")}");
+        Debug.Log($"TableManager : {(TableManager.Instance == null ? "NULL" : "OK")}");
+        Debug.Log($"allocateList : {(allocateList == null ? "NULL" : allocateList.Count.ToString())}");*/
+        
         if (calculationTarget == null)
         {
             Debug.LogError("CalculationTarget이 없습니다.");

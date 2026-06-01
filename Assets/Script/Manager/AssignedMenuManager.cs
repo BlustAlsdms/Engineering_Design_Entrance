@@ -113,10 +113,7 @@ public class AssignedMenuManager : Singleton<AssignedMenuManager>
     /// <summary>
     /// 메뉴에 멤버 추가
     /// </summary>
-    public bool AddMember(
-        string uniqueMenuKey,
-        MemberData member,
-        float assignedPrice
+    public bool AddMember(string uniqueMenuKey, MemberData member, float assignedPrice
     )
     {
         var menu = GetAssignedMenu(uniqueMenuKey);
@@ -340,6 +337,26 @@ public class AssignedMenuManager : Singleton<AssignedMenuManager>
         }
 
         return total;
+    }
+    
+    /// <summary>
+    /// 메뉴 단가를 받아 총 금액 갱신
+    /// 총금액 = 단가 × 수량
+    /// </summary>
+    public bool SetTotalPrice(string uniqueMenuKey, float price)
+    {
+        var menu = GetAssignedMenu(uniqueMenuKey);
+
+        if (menu == null)
+        {
+            Debug.LogWarning($"메뉴 없음 : {uniqueMenuKey}");
+            return false;
+        }
+
+        float totalPrice = price;
+
+        menu.TotalPrice = Mathf.Max(0, totalPrice);
+        return true;
     }
     
     #endregion
