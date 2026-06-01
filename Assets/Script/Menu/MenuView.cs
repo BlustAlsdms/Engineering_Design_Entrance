@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,6 +18,7 @@ public class MenuView : MonoBehaviour
     private string categoryAffiliation;
     private string menuName;
     private float price;
+    private List<string> allocatedTables = new List<string>();
     
     private Action<MenuView> _onClickSelectMenu;
     private Action<MenuView> _onClickSendMenu;
@@ -24,6 +26,7 @@ public class MenuView : MonoBehaviour
     public string CategoryAffiliation => categoryAffiliation;
     public string MenuName => menuName;
     public float Price => price;
+    public List<string> AllocatedTables => allocatedTables;
     
     // 콜백 전달
     public void SelectMenu(Action<MenuView> callback) =>  _onClickSelectMenu = callback;
@@ -97,6 +100,19 @@ public class MenuView : MonoBehaviour
         {
             // 원래 색 복구
             _image.color = _originalColor;
+        }
+    }
+    
+    // 할당된 테이블 저장
+    public void UpdateAssignedTable(string tableName, bool isSave)
+    {
+        if (isSave)
+        {
+            allocatedTables.Add(tableName);   
+        }
+        else
+        {
+            allocatedTables.Remove(tableName);
         }
     }
     

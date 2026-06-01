@@ -187,15 +187,17 @@ public class MenuPresenter : MonoBehaviour
                             }
                         }
                     }
-                    
-                    var tableView = tableManager.GetTableView(table);
-        
-                    if (tableView != null)
-                    {
-                        var priceResult =  assignedMenuManager.GetTableTotalPrice(tableView.TableName);
-                        tableView.PriceTextUpdata(priceResult);          
-                    }
 
+                    foreach (var tableName in menu.View.AllocatedTables)
+                    {
+                        var tableView = tableManager.GetTableView(tableName);
+                            
+                        if (tableView != null)
+                        {
+                            var priceResult =  assignedMenuManager.GetTableTotalPrice(tableView.TableName);
+                            tableView.PriceTextUpdata(priceResult);          
+                        }
+                    }
                     
                     assignedMenuManager.DeleteAssignedMenu(menuKey);
                 }
@@ -441,15 +443,17 @@ public class MenuPresenter : MonoBehaviour
             
             assignedMenuManager.DeleteAssignedMenu(menuKey);
         }
-        
-        var tableView = tableManager.GetTableView(table);
-        
-        if (tableView != null)
-        {
-            var priceResult =  assignedMenuManager.GetTableTotalPrice(tableView.TableName);
-            tableView.PriceTextUpdata(priceResult);            
-        }
 
+        foreach (var tableName in view.AllocatedTables)
+        {
+            var tableView = tableManager.GetTableView(tableName);
+                            
+            if (tableView != null)
+            {
+                var priceResult =  assignedMenuManager.GetTableTotalPrice(tableView.TableName);
+                tableView.PriceTextUpdata(priceResult);          
+            }
+        }
         
         menuManager.DeleteMenu(categoryName,menuName);
         _targetMenu = null;
@@ -534,6 +538,11 @@ public class MenuPresenter : MonoBehaviour
         }
 
         AssignedMenuManager manager = AssignedMenuManager.Instance;
+        MenuManager menuManager = MenuManager.Instance;
+
+        // 메뉴에 할당된 테이블 메모
+        var menuView = menuManager.GetMenu(calculationTarget.targetCategory, calculationTarget.targetMenu);
+        menuView.UpdateAssignedTable(calculationTarget.targetTable, true);
 
         // 메뉴 키 생성
         string menuKey = manager.CreateAssignedMenu(calculationTarget.targetMenu, calculationTarget.targetTable, calculationTarget.targetNumber);
