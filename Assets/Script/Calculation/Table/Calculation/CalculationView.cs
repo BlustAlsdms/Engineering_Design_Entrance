@@ -1,6 +1,7 @@
 ﻿using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class CalculationView : MonoBehaviour
 {
@@ -10,8 +11,8 @@ public class CalculationView : MonoBehaviour
     [SerializeField] private MenuDataView _menuDataView;
     
     [Header("UI")]
-    [SerializeField] private LongPressButton _checkButton;
-    [SerializeField] private LongPressButton _cancelButton;
+    [SerializeField] private Button _checkButton;
+    [SerializeField] private Button _cancelButton;
     [SerializeField] private GameObject _cover;
 
     private string _tableName;
@@ -31,8 +32,8 @@ public class CalculationView : MonoBehaviour
         OnCover(false);
         OnButton(false);
         
-        _checkButton.onClick += OnClickCheck;
-        _cancelButton.onClick += OnClickCancel;
+        _checkButton.onClick.AddListener(OnClickCheck);
+        _cancelButton.onClick.AddListener(OnClickCancel);
     }
 
     public void SettingTable(string tableName)

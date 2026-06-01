@@ -103,9 +103,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0941db0735c94d07a1f932a8f61e92a3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LongPressButton
-  holdTime: 1
+  holdTime: 0.5
   targetImage: {fileID: 580420736044564410}
-  darkenAmount: 0.6
+  darkenAmount: 0.1
 --- !u!1 &7932844212163685563
 GameObject:
   m_ObjectHideFlags: 0
