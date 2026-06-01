@@ -20,8 +20,6 @@ public class CategoryInputWindow : MonoBehaviour
         checkButton.onClick.AddListener(OnClickYes);
         cancelButton.onClick.AddListener(Close);
         colorDropdown.onValueChanged.AddListener(ApplyColor);
-
-        gameObject.SetActive(false);
     }
 
     public void Setting(string name = null)

@@ -17,7 +17,6 @@ public class ModifyMemberInputWindow : MonoBehaviour
 
     private void Awake()
     {
-        gameObject.SetActive(false);
         checkButton.onClick.AddListener(OnClickYes);
         cancelButton.onClick.AddListener(Close);
         deleteButton.onClick.AddListener(OnClickDelete);

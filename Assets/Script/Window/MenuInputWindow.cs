@@ -22,8 +22,6 @@ public class MenuInputWindow : MonoBehaviour
     {
         checkButton.onClick.AddListener(OnClickYes);
         cancelButton.onClick.AddListener(Close);
-
-        gameObject.SetActive(false);
     }
 
     public void Setting(string categoryName, bool creationPurpose, string name = null, float price = 0)

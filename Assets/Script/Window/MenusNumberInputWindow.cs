@@ -17,8 +17,6 @@ public class MenusNumberInputWindow : MonoBehaviour
     {
         checkButton.onClick.AddListener(OnClickYes);
         cancelButton.onClick.AddListener(Close);
-
-        gameObject.SetActive(false);
     }
 
     public void Setting(MenuView info)

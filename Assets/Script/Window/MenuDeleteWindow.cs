@@ -15,8 +15,6 @@ public class MenuDeleteWindow : MonoBehaviour
     {
         checkButton.onClick.AddListener(OnClickYes);
         cancelButton.onClick.AddListener(Close);
-
-        gameObject.SetActive(false);
     }
     
     public void Setting(string categoryName, string menuName)

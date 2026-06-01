@@ -19,8 +19,6 @@ public class OrderHistoryWindow : MonoBehaviour
 
     private void Start()
     {
-        gameObject.SetActive(false);
-
         if (_closeButton != null)
             _closeButton.onClick.AddListener(Close);
     }
