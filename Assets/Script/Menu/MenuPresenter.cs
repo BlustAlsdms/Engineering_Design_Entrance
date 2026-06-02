@@ -335,6 +335,12 @@ public class MenuPresenter : MonoBehaviour
         var colorChanged = (_targetCategory.OriginalColor != color);
         
         MenuManager manager = MenuManager.Instance;
+
+        foreach (var menu in manager.GetMenus(_targetCategory.Name))
+        {
+            menu.View.UpdateCategory(name);
+        }
+        
         manager.RenameCategory(_targetCategory.Name, name);
         
         _targetCategory.Setting(name, color);
@@ -582,14 +588,6 @@ public class MenuPresenter : MonoBehaviour
     // 계산하기
     private void Calculate()
     {
-        /*Debug.Log("=== Calculate Start ===");
-
-        Debug.Log($"calculationTarget : {(calculationTarget == null ? "NULL" : "OK")}");
-        Debug.Log($"AssignedMenuManager : {(AssignedMenuManager.Instance == null ? "NULL" : "OK")}");
-        Debug.Log($"MenuManager : {(MenuManager.Instance == null ? "NULL" : "OK")}");
-        Debug.Log($"TableManager : {(TableManager.Instance == null ? "NULL" : "OK")}");
-        Debug.Log($"allocateList : {(allocateList == null ? "NULL" : allocateList.Count.ToString())}");*/
-        
         if (calculationTarget == null)
         {
             Debug.LogError("CalculationTarget이 없습니다.");
@@ -605,6 +603,8 @@ public class MenuPresenter : MonoBehaviour
         AssignedMenuManager manager = AssignedMenuManager.Instance;
         MenuManager menuManager = MenuManager.Instance;
 
+        Debug.Log($"{calculationTarget.targetCategory}, {calculationTarget.targetMenu}");
+        
         // 메뉴에 할당된 테이블 메모
         var menuView = menuManager.GetMenu(calculationTarget.targetCategory, calculationTarget.targetMenu);
         menuView.UpdateAssignedTable(calculationTarget.targetTable, true);

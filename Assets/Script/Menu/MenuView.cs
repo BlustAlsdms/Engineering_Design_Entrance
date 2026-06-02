@@ -15,7 +15,7 @@ public class MenuView : MonoBehaviour
     private Image _image;
     private Color _originalColor;
     
-    private string categoryAffiliation;
+    [SerializeField] private string categoryAffiliation;
     private string menuName;
     private float price;
     private List<string> allocatedTables = new List<string>();
@@ -54,6 +54,12 @@ public class MenuView : MonoBehaviour
         this.price = float.TryParse(price, out float parsedPrice) ? parsedPrice : 0f;
 
         _text.text = $"{menuName} : {price}원";
+    }
+    
+    // 소속된 카테고리 갱신
+    public void UpdateCategory(string category)
+    {
+        categoryAffiliation = category;
     }
     
     // 메뉴 선택 (자신)
